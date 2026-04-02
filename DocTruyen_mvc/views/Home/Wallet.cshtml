@@ -1,0 +1,361 @@
+@{
+    ViewData["Title"] = "Ví tiền - DocTruyen";
+    Layout = "_Layout";
+}
+
+<div class="container mx-auto px-4 py-8 max-w-4xl">
+    <!-- Header -->
+    <div class="flex items-center justify-between mb-8">
+        <div>
+            <h1 class="text-2xl font-bold text-gray-900 flex items-center gap-3">
+                <span class="text-3xl">💰</span> Ví tiền của tôi
+            </h1>
+            <p class="text-gray-500 text-sm mt-1">Quản lý số dư và lịch sử giao dịch</p>
+        </div>
+        <a href="/Home/Index" class="text-blue-600 hover:text-blue-800 text-sm flex items-center gap-1">
+            ← Trang chủ
+        </a>
+    </div>
+
+    <!-- Balance Card -->
+    <div class="bg-gradient-to-br from-blue-600 to-indigo-700 rounded-2xl p-6 text-white mb-6 shadow-xl">
+        <p class="text-blue-100 text-sm font-medium uppercase tracking-widest mb-2">Số dư hiện tại</p>
+        <p id="wallet-balance" class="text-5xl font-bold mb-1">--</p>
+        <p class="text-blue-200 text-sm">coin</p>
+        <p id="wallet-updated" class="text-blue-300 text-xs mt-3"></p>
+    </div>
+
+    <!-- Recharge Section -->
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-6">
+        <h2 class="text-lg font-bold text-gray-800 mb-4 flex items-center gap-2">
+            <span>⚡</span> Nạp coin
+        </h2>
+        <div class="grid grid-cols-3 gap-3 mb-4" id="quick-amounts">
+            <button onclick="setAmount(10000)" class="amount-btn py-3 border-2 border-blue-200 hover:border-blue-500 hover:bg-blue-50 rounded-xl font-bold text-blue-700 transition text-sm">
+                10,000
+            </button>
+            <button onclick="setAmount(50000)" class="amount-btn py-3 border-2 border-blue-200 hover:border-blue-500 hover:bg-blue-50 rounded-xl font-bold text-blue-700 transition text-sm">
+                50,000
+            </button>
+            <button onclick="setAmount(100000)" class="amount-btn py-3 border-2 border-blue-200 hover:border-blue-500 hover:bg-blue-50 rounded-xl font-bold text-blue-700 transition text-sm">
+                100,000
+            </button>
+            <button onclick="setAmount(200000)" class="amount-btn py-3 border-2 border-blue-200 hover:border-blue-500 hover:bg-blue-50 rounded-xl font-bold text-blue-700 transition text-sm">
+                200,000
+            </button>
+            <button onclick="setAmount(500000)" class="amount-btn py-3 border-2 border-blue-200 hover:border-blue-500 hover:bg-blue-50 rounded-xl font-bold text-blue-700 transition text-sm">
+                500,000
+            </button>
+            <button onclick="setAmount(1000000)" class="amount-btn py-3 border-2 border-blue-200 hover:border-blue-500 hover:bg-blue-50 rounded-xl font-bold text-blue-700 transition text-sm">
+                1,000,000
+            </button>
+        </div>
+        <div class="mb-4">
+            <p class="text-sm font-semibold mb-2 opacity-90">Phương thức nạp:</p>
+            <div class="grid grid-cols-1 gap-3">
+                <label class="cursor-not-allowed">
+                    <input type="radio" name="paymentMethod" value="BANK" class="peer hidden" checked disabled>
+                    <div class="border-2 border-green-500 bg-black/20 rounded-xl p-3 flex items-center justify-between transition">
+                        <div class="flex items-center gap-3">
+                            <span class="w-8 h-8 flex items-center justify-center bg-green-500 text-white rounded-full">🏦</span>
+                            <div>
+                                <p class="text-sm font-bold">Ngân Hàng & Ví Điện Tử</p>
+                                <p class="text-[10px] opacity-70">Hỗ trợ mọi App Ngân hàng, Momo, ZaloPay...</p>
+                            </div>
+                        </div>
+                        <span class="text-xs font-bold text-green-500 uppercase tracking-widest">Tự động</span>
+                    </div>
+                </label>
+            </div>
+        </div>
+
+        <div class="flex gap-3">
+            <input type="number" id="recharge-amount" placeholder="Hoặc nhập số tiền khác..."
+                   class="flex-1 border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400"
+                   min="1000" step="1000">
+            <button onclick="showPaymentModal()"
+                    class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-6 py-2.5 rounded-xl transition shadow-sm text-sm whitespace-nowrap">
+                Nạp ngay
+            </button>
+        </div>
+        <div id="recharge-msg" class="mt-3 text-sm hidden"></div>
+    </div>
+
+    <!-- Modal Thanh Toán -->
+    <div id="payment-modal" class="fixed inset-0 bg-black bg-opacity-60 hidden z-[100] flex items-center justify-center">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 text-center shadow-2xl transform transition-all scale-95 opacity-0" id="payment-modal-content">
+            <h3 class="text-lg font-bold text-gray-900 mb-2">Thông tin thanh toán</h3>
+            <p class="text-sm text-gray-500 mb-4">Vui lòng chuyển khoản với nội dung bên dưới.</p>
+            
+            <div class="bg-gray-50 p-4 rounded-xl border border-gray-100 mb-4 text-left">
+                <div class="flex items-center justify-center mb-3">
+                    <div class="bg-white p-2 border border-gray-200 rounded-lg shadow-sm">
+                        <img id="modal-qr-img" src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=MoPhTien" class="w-40 h-40 object-contain mx-auto" alt="QR" title="Mã QR Chuyển Khoản">
+                    </div>
+                </div>
+                <div class="text-sm space-y-2">
+                    <div class="flex justify-between border-b border-gray-200 pb-1">
+                        <span class="text-gray-500">Ngân hàng:</span>
+                        <span class="font-bold text-gray-900" id="modal-bank-name">MB Bank</span>
+                    </div>
+                    <div class="flex justify-between border-b border-gray-200 pb-1">
+                        <span class="text-gray-500">Chủ tài khoản:</span>
+                        <span class="font-bold text-gray-900 uppercase" id="modal-acc-name">HÀ GIA BẢO</span>
+                    </div>
+                    <div class="flex justify-between border-b border-gray-200 pb-1">
+                        <span class="text-gray-500">Số TK/Ví:</span>
+                        <span class="font-bold text-gray-900" id="modal-acc-num">0378555427</span>
+                    </div>
+                    <div class="flex justify-between border-b border-gray-200 pb-1">
+                        <span class="text-gray-500">Số lượng:</span>
+                        <span class="font-bold text-blue-600"><span id="modal-amount">0</span>đ</span>
+                    </div>
+                    <div class="flex justify-between border-b border-gray-200 pb-1 items-center">
+                        <span class="text-gray-500">Nội dung:</span>
+                        <span class="font-mono bg-blue-100 text-blue-800 px-2 py-0.5 rounded text-xs select-all"><span id="modal-username">USER</span></span>
+                    </div>
+                </div>
+                <p class="text-xs text-center text-gray-400 mt-3 italic">*Mở app ngân hàng/momo quét mã QR để chuyển nhanh.</p>
+            </div>
+
+            <!-- Footer công nhất: Trạng thái chờ + Nút Hủy -->
+            <div id="modal-footer-waiting" class="mt-4">
+                <div class="flex items-center justify-center gap-2 py-3 bg-blue-50 rounded-xl mb-3">
+                    <div class="w-4 h-4 border-2 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
+                    <span class="text-sm text-blue-600 font-medium">Đang chờ hệ thống xác nhận...</span>
+                </div>
+                <button onclick="cancelPaymentModal()" class="w-full py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium rounded-xl transition text-sm">
+                    Hủy giao dịch
+                </button>
+                <p class="text-[10px] text-gray-400 mt-2 text-center uppercase tracking-wider">Hệ thống tự động cộng tiền sau 1-3 phút</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Transaction History -->
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+        <h2 class="text-lg font-bold text-gray-800 mb-4 flex items-center gap-2">
+            <span>📋</span> Lịch sử giao dịch
+        </h2>
+        <div id="transactions-list">
+            <div class="text-center py-8 text-gray-400">
+                <div class="animate-spin text-2xl mb-2">⏳</div>
+                <p class="text-sm">Đang tải...</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    const token = localStorage.getItem('authToken') || '';
+
+    function getHeaders() {
+        return { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` };
+    }
+
+    function setAmount(val) {
+        document.getElementById('recharge-amount').value = val;
+    }
+
+    async function loadWallet() {
+        try {
+            const res = await fetch('/api/wallet', { headers: getHeaders() });
+            if (!res.ok) { if (res.status === 401) window.location.href = '/Auth/Login'; return; }
+            const data = await res.json();
+
+            document.getElementById('wallet-balance').textContent = Number(data.balance).toLocaleString('vi-VN');
+            if (data.updatedAt) {
+                document.getElementById('wallet-updated').textContent =
+                    'Cập nhật lần cuối: ' + new Date(data.updatedAt).toLocaleString('vi-VN');
+            }
+
+            renderTransactions(data.transactions || []);
+        } catch (e) {
+            console.error(e);
+        }
+    }
+
+    function renderTransactions(txs) {
+        const el = document.getElementById('transactions-list');
+        if (!txs.length) {
+            el.innerHTML = '<div class="text-center py-8 text-gray-400 text-sm">Chưa có giao dịch nào</div>';
+            return;
+        }
+        const typeLabel = { 
+            'RECHARGE': '💳 Nạp tiền', 
+            'RECHARGE_MOMO': '💳 Nạp qua Momo',
+            'RECHARGE_VNPAY': '💳 Nạp qua VNPay',
+            'RECHARGE_BANK': '💳 Nạp qua Ngân hàng',
+            'BUY_CHAP': '📖 Mua chương',
+            'PURCHASE': '📖 Mua chương' 
+        };
+        const statusLabel = { 0: 'Đang xử lý', 1: 'Thành công', 2: 'Thất bại' };
+        const statusClass = { 0: 'text-yellow-600 bg-yellow-50', 1: 'text-green-600 bg-green-50', 2: 'text-red-600 bg-red-50' };
+
+        el.innerHTML = `<div class="divide-y divide-gray-50">` + txs.map(t => `
+            <div class="flex items-center justify-between py-3">
+                <div>
+                    <p class="text-sm font-medium text-gray-800">${typeLabel[t.type] || t.type}</p>
+                    <p class="text-xs text-gray-400">${new Date(t.taoLuc).toLocaleString('vi-VN')}</p>
+                </div>
+                <div class="text-right">
+                    <p class="font-bold ${t.type && t.type.startsWith('RECHARGE') ? 'text-green-600' : 'text-red-500'}">
+                        ${t.type && t.type.startsWith('RECHARGE') ? '+' : '-'}${Number(t.amount).toLocaleString('vi-VN')}
+                    </p>
+                    <span class="text-xs px-2 py-0.5 rounded-full ${statusClass[t.status] || 'text-gray-500 bg-gray-50'}">
+                        ${statusLabel[t.status] ?? 'Không rõ'}
+                    </span>
+                </div>
+            </div>
+        `).join('') + `</div>`;
+    }
+
+    let pollInterval = null;
+    let currentTransactionId = null;
+    let pollCount = 0;
+    const MAX_POLL = 100; // ~5 phút
+
+    async function showPaymentModal() {
+        const amount = parseFloat(document.getElementById('recharge-amount').value);
+        const msgEl = document.getElementById('recharge-msg');
+        if (!amount || amount <= 0) {
+            msgEl.className = 'mt-3 text-sm text-red-600';
+            msgEl.textContent = '⚠️ Vui lòng nhập số tiền hợp lệ';
+            msgEl.classList.remove('hidden');
+            return;
+        }
+
+        const methodObj = document.querySelector('input[name="paymentMethod"]:checked');
+        const methodStr = methodObj ? methodObj.value : 'BANK';
+
+        // 1. Gửi yêu cầu nạp tiền để lấy Transaction ID (Trạng thái = 0)
+        msgEl.className = 'mt-3 text-sm text-blue-600 font-medium';
+        msgEl.textContent = '⏳ Đang khởi tạo giao dịch...';
+        msgEl.classList.remove('hidden');
+
+        try {
+            const res = await fetch('/api/wallet/recharge', {
+                method: 'POST',
+                headers: getHeaders(),
+                body: JSON.stringify({ amount, paymentMethod: methodStr })
+            });
+            const data = await res.json();
+            
+            if (!res.ok) {
+                msgEl.className = 'mt-3 text-sm text-red-600';
+                msgEl.textContent = '❌ ' + (data.message || 'Lỗi khởi tạo');
+                return;
+            }
+
+            msgEl.classList.add('hidden');
+            currentTransactionId = data.transactionId;
+            const transferPhrase = `NAP ${currentTransactionId}`;
+            const accNum = "0378555427";
+            const accName = "HA GIA BAO";
+            const bankName = "MB Bank";
+            const qrUrl = `https://img.vietqr.io/image/MB-${accNum}-compact2.png?amount=${amount}&addInfo=${encodeURIComponent(transferPhrase)}&accountName=${encodeURIComponent(accName)}`;
+
+            document.getElementById('modal-amount').textContent = amount.toLocaleString('vi-VN');
+            document.getElementById('modal-username').textContent = transferPhrase;
+            document.getElementById('modal-bank-name').textContent = bankName;
+            document.getElementById('modal-bank-name').className = "font-bold text-gray-900";
+            document.getElementById('modal-acc-num').textContent = accNum; 
+            document.getElementById('modal-acc-name').textContent = accName;
+            document.getElementById('modal-qr-img').src = qrUrl;
+
+            // Hiển thị modal
+            const modal = document.getElementById('payment-modal');
+            const content = document.getElementById('payment-modal-content');
+            modal.classList.remove('hidden');
+
+            setTimeout(() => {
+                content.classList.remove('scale-95', 'opacity-0');
+                content.classList.add('scale-100', 'opacity-100');
+            }, 10);
+
+            // Bật chế độ Polling tự động (Auto-Topup) NGAY LẬP TỨC
+            if (pollInterval) clearInterval(pollInterval);
+            pollCount = 0;
+            pollInterval = setInterval(() => checkTransactionStatus(currentTransactionId), 3000);
+
+        } catch (e) {
+            msgEl.className = 'mt-3 text-sm text-red-600';
+            msgEl.textContent = '❌ Lỗi kết nối máy chủ';
+        }
+    }
+
+    async function checkTransactionStatus(txId) {
+        if (!txId) return;
+        pollCount++;
+
+        if (pollCount > MAX_POLL) {
+            clearInterval(pollInterval);
+            const msgEl = document.getElementById('recharge-msg');
+            msgEl.className = 'mt-3 text-sm text-yellow-600 font-medium';
+            msgEl.textContent = '⚠️ Hết thời gian chờ. Nếu đã chuyển tiền, vui lòng liên hệ hỗ trợ.';
+            msgEl.classList.remove('hidden');
+            _closeModalAnimate();
+            return;
+        }
+        try {
+            const res = await fetch(`/api/wallet/check-status/${txId}`, { headers: getHeaders() });
+            if (res.ok) {
+                const data = await res.json();
+                if (data.status === 1) {
+                    handleSuccessPayment(data.balance);
+                } else if (data.status === 2) {
+                    handleFailedPayment();
+                }
+            }
+        } catch (e) {
+            // ignore network errors during polling
+        }
+    }
+
+    function _closeModalAnimate() {
+        const modal = document.getElementById('payment-modal');
+        const content = document.getElementById('payment-modal-content');
+        content.classList.remove('scale-100', 'opacity-100');
+        content.classList.add('scale-95', 'opacity-0');
+        setTimeout(() => modal.classList.add('hidden'), 200);
+    }
+
+    function handleSuccessPayment(newBalance) {
+        if (pollInterval) clearInterval(pollInterval);
+        _closeModalAnimate();
+        const msgEl = document.getElementById('recharge-msg');
+        msgEl.className = 'mt-3 text-sm text-green-600 font-bold';
+        msgEl.textContent = '🎉 Nạp tiền thành công! Hệ thống đã tự động cộng số dư.';
+        msgEl.classList.remove('hidden');
+        if (newBalance !== undefined)
+            document.getElementById('wallet-balance').textContent = Number(newBalance).toLocaleString('vi-VN');
+        document.getElementById('recharge-amount').value = '';
+        loadWallet();
+    }
+
+    function handleFailedPayment() {
+        if (pollInterval) clearInterval(pollInterval);
+        _closeModalAnimate();
+        const msgEl = document.getElementById('recharge-msg');
+        msgEl.className = 'mt-3 text-sm text-red-600 font-bold';
+        msgEl.textContent = '❌ Giao dịch bị từ chối.';
+        msgEl.classList.remove('hidden');
+        loadWallet();
+    }
+
+    // Chỉ cho phép Hủy trước khi bắt đầu chuyển tiền (nút Hủy ban đầu)
+    function cancelPaymentModal() {
+        if (pollInterval) clearInterval(pollInterval);
+        currentTransactionId = null;
+        _closeModalAnimate();
+    }
+
+    // Khoá ngoài: không để click backdrop đóng modal
+    function closePaymentModal() { /* intentionally no-op */ }
+
+    function confirmPayment() { /* no longer used */ }
+
+    loadWallet();
+</script>
+}

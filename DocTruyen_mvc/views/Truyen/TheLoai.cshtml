@@ -1,0 +1,165 @@
+@model List<DocTruyen.Models.Truyen>
+@{
+    ViewData["Title"] = $"Thể loại {Html.Raw(ViewBag.Loai?.Ten)} - NetTruyen Clone";
+    Layout = "_Layout";
+}
+@{
+    var loai = ViewBag.Loai;
+    int page = ViewBag.Page;
+    int totalPages = ViewBag.TotalPages;
+    int total = ViewBag.Total;
+}
+
+<header class="bg-gray-100 py-4 border-b">
+    <div class="container mx-auto px-4">
+        <h1 class="text-2xl font-bold text-gray-800">Thể loại: <span class="text-blue-600">@Html.Raw(loai?.Ten)</span></h1>
+        <p class="text-gray-600 mt-1">@total truyện</p>
+    </div>
+</header>
+
+<!-- Breadcrumb -->
+<div class="bg-white border-b py-2">
+    <div class="container mx-auto px-4 text-sm text-gray-500 flex gap-2">
+        <a href="/Home/Index" class="hover:text-blue-600">Trang chủ</a>
+        <span>/</span>
+        <span class="text-gray-800 font-medium">@Html.Raw(loai?.Ten)</span>
+    </div>
+</div>
+
+<main class="container mx-auto px-4 py-8">
+    <div class="flex flex-col lg:flex-row gap-8">
+        <div class="lg:w-3/4">
+            <div class="flex items-center justify-between mb-5 border-b border-gray-300 pb-3">
+                <div>
+                    <h1 class="text-xl font-bold text-gray-800 flex items-center gap-2">
+                        <span class="text-2xl">📚</span>
+                        @loai?.Ten
+                    </h1>
+                    <p class="text-sm text-gray-600 mt-1">Tìm thấy @total truyện trong thể loại này</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="text-sm text-gray-500">Sắp xếp:</span>
+                    <select class="border rounded px-3 py-1 text-sm" onchange="changeSort(this.value)">
+                        <option value="newest">Mới nhất</option>
+                        <option value="oldest">Cũ nhất</option>
+                        <option value="popular">Phổ biến</option>
+                        <option value="az">A-Z</option>
+                    </select>
+                </div>
+            </div>
+
+            @if (Model != null && Model.Any())
+            {
+                <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+                    @foreach (var truyen in Model)
+                    {
+                        <a href="/Truyen/Detail/@truyen.Id" class="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-xl transition-all duration-200 cursor-pointer group hover:-translate-y-1 block">
+                            <div class="relative">
+                                <img src="@(string.IsNullOrEmpty(truyen.Anh) ? "https://via.placeholder.com/200x300/cccccc/000000?text=" + Uri.EscapeDataString(truyen.Ten ?? "Truyen") : truyen.Anh)"
+                                     alt="@truyen.Ten" class="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-300"
+                                     onerror="this.src='https://via.placeholder.com/200x300/cccccc/000000?text=@Uri.EscapeDataString(truyen.Ten ?? "Truyen")'">
+                                @if (truyen.LuotXem > 1000)
+                                {
+                                    <div class="absolute top-2 right-2 bg-red-500 text-white text-xs px-2 py-1 rounded font-bold">HOT</div>
+                                }
+                            </div>
+                            <div class="p-3">
+                                <h3 class="text-sm font-bold line-clamp-2 group-hover:text-blue-600 transition">@Html.Raw(truyen.Ten)</h3>
+                                <p class="text-xs text-gray-500 truncate mt-1">@(truyen.TacGia?.Ten ?? "Đang cập nhật")</p>
+                                <div class="flex items-center justify-between mt-2">
+                                    <span class="text-xs text-gray-400">👁️ @truyen.LuotXem</span>
+                                    <span class="text-xs bg-blue-100 text-blue-600 px-2 py-0.5 rounded truncate ml-2">
+                                        @loai?.Ten
+                                    </span>
+                                </div>
+                            </div>
+                        </a>
+                    }
+                </div>
+
+                <!-- Pagination -->
+                @if (totalPages > 1)
+                {
+                    <div class="flex justify-center mt-8">
+                        <nav class="flex items-center gap-2">
+                            @if (page > 1)
+                            {
+                                <a href="/Truyen/TheLoai/@loai?.Id?page=@(page - 1)" class="px-3 py-2 bg-white border border-gray-300 rounded hover:bg-gray-50 text-sm">‹ Trước</a>
+                            }
+
+                            @for (int i = Math.Max(1, page - 2); i <= Math.Min(totalPages, page + 2); i++)
+                            {
+                                if (i == page)
+                                {
+                                    <span class="px-3 py-2 bg-blue-600 text-white border border-blue-600 rounded text-sm">@i</span>
+                                }
+                                else
+                                {
+                                    <a href="/Truyen/TheLoai/@loai?.Id?page=@i" class="px-3 py-2 bg-white border border-gray-300 rounded hover:bg-gray-50 text-sm">@i</a>
+                                }
+                            }
+
+                            @if (page < totalPages)
+                            {
+                                <a href="/Truyen/TheLoai/@loai?.Id?page=@(page + 1)" class="px-3 py-2 bg-white border border-gray-300 rounded hover:bg-gray-50 text-sm">Sau ›</a>
+                            }
+                        </nav>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="text-center py-12">
+                    <div class="text-6xl mb-4">📚</div>
+                    <h3 class="text-xl font-bold text-gray-600 mb-2">Không tìm thấy truyện nào</h3>
+                    <p class="text-gray-500">Thể loại này chưa có truyện nào được cập nhật.</p>
+                    <a href="/Home/Index" class="inline-block mt-4 bg-blue-600 text-white px-6 py-2 rounded hover:bg-blue-700 transition">
+                        Về trang chủ
+                    </a>
+                </div>
+            }
+        </div>
+
+        <aside class="lg:w-1/4">
+            <div class="bg-white rounded shadow-sm p-4 mb-8">
+                <h2 class="font-bold text-lg mb-4 border-b pb-2 text-blue-600 uppercase flex items-center">
+                    <span class="mr-2">🏷️</span> Thể loại khác
+                </h2>
+                <div class="flex flex-wrap gap-2">
+                    @if (ViewBag.TheLoai != null)
+                    {
+                        var theLoaiList = (List<DocTruyen.Models.Loai>)ViewBag.TheLoai;
+                        foreach (var otherLoai in theLoaiList.Where(l => l.Id != loai?.Id))
+                        {
+                            <a href="/Truyen/TheLoai/@otherLoai.Id" class="bg-gray-100 px-3 py-1.5 text-xs rounded-md hover:bg-blue-600 hover:text-white transition font-medium">@otherLoai.Ten</a>
+                        }
+                    }
+                </div>
+            </div>
+
+            <div class="bg-white rounded shadow-sm p-4 sticky top-24">
+                <h2 class="font-bold text-lg mb-4 border-b pb-2 uppercase">🔥 Top trong thể loại</h2>
+                <div class="space-y-3">
+                    @if (Model != null && Model.Any())
+                    {
+                        var topInCategory = Model.OrderByDescending(t => t.LuotXem).Take(5);
+                        foreach (var truyen in topInCategory)
+                        {
+                            <a href="/Truyen/Detail/@truyen.Id" class="flex items-center gap-3 group cursor-pointer hover:bg-gray-50 p-2 rounded-lg transition block">
+                                <div class="w-12 h-16 bg-gray-200 rounded overflow-hidden flex-shrink-0">
+                                    <img src="@(string.IsNullOrEmpty(truyen.Anh) ? "https://via.placeholder.com/100x150/cccccc/000000?text=" + Uri.EscapeDataString(truyen.Ten ?? "Truyen") : truyen.Anh)"
+                                         alt="@truyen.Ten" class="w-full h-full object-cover"
+                                         onerror="this.src='https://via.placeholder.com/100x150/cccccc/000000?text=@Uri.EscapeDataString(truyen.Ten ?? "Truyen")'">
+                                </div>
+                                <div class="min-w-0 flex-1">
+                                    <p class="text-sm font-bold group-hover:text-blue-600 transition line-clamp-2">@truyen.Ten</p>
+                                    <p class="text-xs text-gray-500">👁️ @truyen.LuotXem</p>
+                                </div>
+                            </a>
+                        }
+                    }
+                </div>
+            </div>
+        </aside>
+    </div>
+</main>

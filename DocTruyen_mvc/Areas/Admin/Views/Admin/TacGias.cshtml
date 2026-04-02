@@ -1,0 +1,447 @@
+@{
+    ViewData["Title"] = "Quản lý Tác Giả";
+}
+
+<div class="mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <h2 class="text-2xl font-bold border-l-4 border-yellow-500 pl-3">Danh sách Tác Giả</h2>
+    <button onclick="openModal()" class="bg-yellow-600 hover:bg-yellow-700 text-white px-4 py-2 rounded-lg shadow-sm font-medium transition flex items-center w-fit">
+        <svg class="w-5 h-5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path></svg>
+        Thêm Tác Giả
+    </button>
+</div>
+
+<!-- Filters & Sorting -->
+<div class="bg-white p-4 rounded-lg shadow-sm border border-gray-100 mb-6 flex flex-col md:flex-row gap-4 items-center">
+    <div class="relative flex-1 group w-full">
+        <input type="text" id="authorSearch" autocomplete="off" placeholder="Tìm tên tác giả..." 
+               class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-yellow-500 outline-none transition shadow-sm"
+               oninput="handleAuthorSearch()">
+        <!-- Autocomplete Suggestions -->
+        <div id="author-suggestions" class="absolute top-full left-0 right-0 mt-1 bg-white border border-gray-200 rounded-lg shadow-xl z-50 hidden max-h-60 overflow-y-auto">
+            <div id="author-suggestions-list" class="p-1 divide-y divide-gray-50"></div>
+        </div>
+    </div>
+    
+    <div class="flex items-center gap-2 w-full md:w-auto overflow-x-auto pb-1 md:pb-0">
+        <span class="text-xs font-bold text-gray-400 uppercase tracking-wider whitespace-nowrap">Sắp xếp:</span>
+        <button onclick="setSort('az')" id="sort-az" class="sort-btn px-3 py-1.5 rounded-full text-xs font-medium border border-yellow-600 bg-yellow-600 text-white transition whitespace-nowrap">A-Z</button>
+        <button onclick="setSort('za')" id="sort-za" class="sort-btn px-3 py-1.5 rounded-full text-xs font-medium border border-gray-200 hover:border-yellow-500 hover:bg-yellow-50 transition whitespace-nowrap">Z-A</button>
+        <button onclick="setSort('sotruyen_desc')" id="sort-sotruyen_desc" class="sort-btn px-3 py-1.5 rounded-full text-xs font-medium border border-gray-200 hover:border-yellow-500 hover:bg-yellow-50 transition whitespace-nowrap">Nhiều truyện nhất</button>
+        
+        <div class="h-6 w-px bg-gray-200 mx-2 hidden md:block"></div>
+        
+        <button id="btnBulkDelete" onclick="bulkDelete()" class="hidden bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg text-sm font-medium transition shadow-sm flex items-center whitespace-nowrap">
+            <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+            Xóa đã chọn (<span id="selectedCount">0</span>)
+        </button>
+        
+        <button onclick="loadData()" class="bg-gray-800 text-white px-6 py-2 rounded-full text-sm font-medium hover:bg-gray-700 transition shadow-md ml-auto md:ml-2">Tìm kiếm</button>
+    </div>
+</div>
+
+<!-- Table -->
+<div class="bg-white rounded-lg shadow-sm border border-gray-100 overflow-hidden">
+    <table class="w-full text-left border-collapse">
+        <thead>
+            <tr class="bg-gray-50 border-b border-gray-200 text-gray-500 text-sm uppercase tracking-wider">
+                <th class="p-4 w-10">
+                    <input type="checkbox" id="selectAll" onchange="toggleSelectAll(this)" class="w-4 h-4 rounded border-gray-300 text-yellow-600 focus:ring-yellow-500">
+                </th>
+                <th class="p-4 font-medium w-16">ID</th>
+                <th class="p-4 font-medium">Ảnh</th>
+                <th class="p-4 font-medium w-1/4">Tên</th>
+                <th class="p-4 font-medium w-1/3">Tiểu Sử</th>
+                <th class="p-4 font-medium">Số Truyện</th>
+                <th class="p-4 font-medium text-right">Thao Tác</th>
+            </tr>
+        </thead>
+        <tbody id="tableBody" class="divide-y divide-gray-100">
+            <tr><td colspan="6" class="p-8 text-center text-gray-400">Đang tải dữ liệu...</td></tr>
+        </tbody>
+    </table>
+</div>
+
+<!-- Modal -->
+<div id="tacGiaModal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center">
+    <div class="bg-white w-full max-w-lg rounded-xl shadow-2xl overflow-hidden flex flex-col">
+        <div class="p-4 border-b border-gray-100 flex justify-between items-center bg-gray-50">
+            <h3 class="font-bold text-lg" id="modalTitle">Thêm Tác Giả</h3>
+            <button onclick="closeModal()" class="text-gray-400 hover:text-red-500">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+        </div>
+        <div class="p-6">
+            <form id="tacGiaForm" class="space-y-4">
+                <input type="hidden" id="tacGiaId">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Tên Tác Giả *</label>
+                    <input type="text" id="ten" required class="w-full border border-gray-300 rounded-lg px-3 py-2 outline-none focus:border-yellow-500">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Link Ảnh Đại Diện</label>
+                    <input type="text" id="anh_daidien" class="w-full border border-gray-300 rounded-lg px-3 py-2 outline-none focus:border-yellow-500">
+                    
+                    <!-- Dedicated Upload Zone -->
+                    <div id="avatar-upload-zone" class="mt-2 border-2 border-dashed border-gray-300 rounded-lg p-4 text-center cursor-pointer hover:border-yellow-500 hover:bg-yellow-50 transition group bg-white">
+                        <div id="upload-instruction" class="flex flex-col items-center justify-center space-y-2">
+                            <svg class="w-8 h-8 text-gray-400 group-hover:text-yellow-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
+                            </svg>
+                            <span class="text-sm text-gray-500 group-hover:text-yellow-600 font-medium">Kéo thả hoặc Dán ảnh vào đây để tải lên</span>
+                            <span class="text-[10px] text-gray-400 italic">(Hệ thống sẽ tự động cập nhật link ảnh bên trên)</span>
+                        </div>
+                        <div id="avatar-preview" class="mt-2 hidden">
+                            <div class="relative inline-block">
+                                <img src="" id="preview-img" class="h-32 w-auto object-contain rounded border border-gray-200 shadow-sm">
+                                <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition flex items-center justify-center rounded">
+                                    <span class="text-white text-xs font-bold">Thay đổi ảnh</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Tiểu Sử</label>
+                    <textarea id="tieusu" rows="3" class="w-full border border-gray-300 rounded-lg px-3 py-2 outline-none focus:border-yellow-500"></textarea>
+                </div>
+            </form>
+        </div>
+        <div class="p-4 border-t border-gray-100 bg-gray-50 flex justify-end space-x-2">
+            <button onclick="closeModal()" class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition font-medium">Hủy</button>
+            <button onclick="saveTacGia()" class="px-4 py-2 bg-yellow-600 text-white rounded-lg hover:bg-yellow-700 transition font-medium">Lưu Lại</button>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    let currentSort = 'az';
+    let suggestionDebounce;
+    let selectedIds = new Set();
+
+    async function loadData() {
+        selectedIds.clear();
+        updateBulkDeleteButton();
+        const selectAll = document.getElementById('selectAll');
+        if (selectAll) selectAll.checked = false;
+
+        const q = document.getElementById('authorSearch').value.trim();
+        const url = `/api/tacgia?query=${encodeURIComponent(q)}&sort=${currentSort}`;
+        
+        try {
+            const res = await fetch(url);
+            const data = await res.json();
+            renderTable(data);
+        } catch(e) {
+            showToast('Lỗi tải dữ liệu', 'error');
+        }
+    }
+
+    function setSort(mode) {
+        currentSort = mode;
+        document.querySelectorAll('.sort-btn').forEach(btn => {
+            btn.classList.remove('bg-yellow-600', 'text-white', 'border-yellow-600');
+            btn.classList.add('bg-white', 'text-gray-600', 'border-gray-200');
+        });
+        const active = document.getElementById('sort-' + mode);
+        active.classList.remove('bg-white', 'text-gray-600', 'border-gray-200');
+        active.classList.add('bg-yellow-600', 'text-white', 'border-yellow-600');
+        loadData();
+    }
+
+    function handleAuthorSearch() {
+        const q = document.getElementById('authorSearch').value.trim();
+        const drop = document.getElementById('author-suggestions');
+        const list = document.getElementById('author-suggestions-list');
+
+        if (q.length < 1) {
+            drop.classList.add('hidden');
+            return;
+        }
+
+        clearTimeout(suggestionDebounce);
+        suggestionDebounce = setTimeout(async () => {
+            try {
+                const res = await fetch(`/api/tacgia/suggestions?q=${encodeURIComponent(q)}`);
+                const suggestions = await res.json();
+                if (suggestions.length > 0) {
+                    list.innerHTML = suggestions.map(s => `
+                        <div onclick="selectAuthorSuggestion('${s.ten.replace(/'/g, "\\'")}')" 
+                             class="px-3 py-2 hover:bg-yellow-50 cursor-pointer rounded transition flex items-center justify-between group">
+                            <span class="text-sm font-medium text-gray-700 group-hover:text-yellow-600">${s.ten}</span>
+                            <span class="text-[10px] text-gray-400">#${s.id}</span>
+                        </div>
+                    `).join('');
+                    drop.classList.remove('hidden');
+                } else {
+                    drop.classList.add('hidden');
+                }
+            } catch(e) {}
+        }, 300);
+    }
+
+    function selectAuthorSuggestion(name) {
+        document.getElementById('authorSearch').value = name;
+        document.getElementById('author-suggestions').classList.add('hidden');
+        loadData();
+    }
+
+    // Close on click outside
+    document.addEventListener('click', (e) => {
+        if (!e.target.closest('.group')) {
+            document.getElementById('author-suggestions').classList.add('hidden');
+        }
+    });
+
+    function renderTable(data) {
+        const tbody = document.getElementById('tableBody');
+        if(!data || !data.length) {
+            tbody.innerHTML = `<tr><td colspan="6" class="p-8 text-center text-gray-500">Không có dữ liệu</td></tr>`;
+            return;
+        }
+
+        tbody.innerHTML = data.map(t => `
+            <tr class="hover:bg-gray-50 transition">
+                <td class="p-4">
+                    <input type="checkbox" value="${t.id}" onchange="toggleSelect(${t.id}, this)" 
+                           ${selectedIds.has(t.id) ? 'checked' : ''}
+                           class="row-checkbox w-4 h-4 rounded border-gray-300 text-yellow-600 focus:ring-yellow-500">
+                </td>
+                <td class="p-4 text-sm text-gray-500">#${t.id}</td>
+                <td class="p-4"><img src="${t.anhDaiDien || 'https://via.placeholder.com/40'}" class="w-10 h-10 object-cover rounded-full shadow-sm"></td>
+                <td class="p-4 font-medium text-gray-800">${t.ten}</td>
+                <td class="p-4 text-sm text-gray-500 truncate max-w-xs">${t.tieuSu || ''}</td>
+                <td class="p-4 font-medium text-blue-600">${t.soTruyen || 0}</td>
+                <td class="p-4 text-right space-x-2">
+                    <button onclick="editTacGia(${t.id})" class="text-blue-500 hover:bg-blue-50 p-1.5 rounded transition"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg></button>
+                    <button onclick="deleteTacGia(${t.id})" class="text-red-500 hover:bg-red-50 p-1.5 rounded transition"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg></button>
+                </td>
+            </tr>
+        `).join('');
+    }
+
+    function toggleSelect(id, el) {
+        if (el.checked) selectedIds.add(id);
+        else selectedIds.delete(id);
+        updateBulkDeleteButton();
+    }
+
+    function toggleSelectAll(el) {
+        const checkboxes = document.querySelectorAll('.row-checkbox');
+        checkboxes.forEach(cb => {
+            cb.checked = el.checked;
+            const id = parseInt(cb.value);
+            if (el.checked) selectedIds.add(id);
+            else selectedIds.delete(id);
+        });
+        updateBulkDeleteButton();
+    }
+
+    function updateBulkDeleteButton() {
+        const btn = document.getElementById('btnBulkDelete');
+        const count = document.getElementById('selectedCount');
+        if (selectedIds.size > 0) {
+            btn.classList.remove('hidden');
+            count.innerText = selectedIds.size;
+        } else {
+            btn.classList.add('hidden');
+        }
+    }
+
+    async function bulkDelete() {
+        if (selectedIds.size === 0) return;
+        if (!confirm(`Xóa ${selectedIds.size} tác giả đã chọn? Thao tác này không thể hoàn tác!`)) return;
+
+        try {
+            const res = await apiFetch('/api/tacgia/bulk-delete', {
+                method: 'POST',
+                body: JSON.stringify(Array.from(selectedIds))
+            });
+
+            if (res.ok) {
+                showToast(`Đã xóa ${selectedIds.size} tác giả thành công.`);
+                selectedIds.clear();
+                loadData();
+            } else {
+                const data = await res.json();
+                showToast(data.message || 'Lỗi khi xóa hàng loạt', 'error');
+            }
+        } catch (e) {
+            showToast('Lỗi kết nối server', 'error');
+        }
+    }
+
+    function openModal() {
+        document.getElementById('tacGiaForm').reset();
+        document.getElementById('tacGiaId').value = '';
+        document.getElementById('modalTitle').innerText = 'Thêm Tác Giả';
+        if (typeof updatePreview === 'function') updatePreview('');
+        document.getElementById('tacGiaModal').classList.remove('hidden');
+    }
+
+    function closeModal() {
+        document.getElementById('tacGiaModal').classList.add('hidden');
+    }
+
+    async function editTacGia(id) {
+        try {
+            const res = await fetch(`/api/tacgia/${id}`);
+            const t = await res.json();
+            
+            document.getElementById('tacGiaId').value = t.id;
+            document.getElementById('ten').value = t.ten;
+            document.getElementById('anh_daidien').value = t.anhDaiDien || '';
+            document.getElementById('tieusu').value = t.tieuSu || '';
+
+            document.getElementById('modalTitle').innerText = 'Sửa Tác Giả #' + t.id;
+            if (typeof updatePreview === 'function') updatePreview(t.anhDaiDien || '');
+            document.getElementById('tacGiaModal').classList.remove('hidden');
+        } catch(e) { showToast('Không tải được', 'error'); }
+    }
+
+    async function saveTacGia() {
+        if(!document.getElementById('tacGiaForm').checkValidity()) {
+            document.getElementById('tacGiaForm').reportValidity();
+            return;
+        }
+
+        const id = document.getElementById('tacGiaId').value;
+        const payload = {
+            Ten: document.getElementById('ten').value,
+            AnhDaiDien: document.getElementById('anh_daidien').value,
+            TieuSu: document.getElementById('tieusu').value
+        };
+
+        const method = id ? 'PUT' : 'POST';
+        const url = id ? `/api/tacgia/${id}` : `/api/tacgia`;
+
+        try {
+            const res = await apiFetch(url, { method, body: JSON.stringify(payload) });
+            if(res.ok) {
+                showToast(id ? 'Cập nhật thành công!' : 'Thêm thành công!');
+                closeModal();
+                loadData();
+            } else {
+                showToast('Có lỗi xảy ra', 'error');
+            }
+        } catch(e) {}
+    }
+
+    async function deleteTacGia(id) {
+        if(!confirm('Xóa tác giả này?')) return;
+        try {
+            const res = await apiFetch(`/api/tacgia/${id}`, { method: 'DELETE' });
+            if(res.ok) {
+                showToast('Xóa thành công');
+                loadData();
+            } else { showToast('Lỗi khi xóa', 'error'); }
+        } catch(e) {}
+    }
+
+    // --- Dedicated Image Upload & Preview ---
+    function updatePreview(url) {
+        const previewImg = document.getElementById('preview-img');
+        const previewZone = document.getElementById('avatar-preview');
+        const instructionZone = document.getElementById('upload-instruction');
+        
+        if (url) {
+            previewImg.src = url;
+            previewZone.classList.remove('hidden');
+            instructionZone.classList.add('hidden');
+        } else {
+            previewImg.src = '';
+            previewZone.classList.add('hidden');
+            instructionZone.classList.remove('hidden');
+        }
+    }
+
+    const handleZoneUpload = async (file) => {
+        if (!file || !file.type.startsWith('image/')) return;
+        
+        const authorName = document.getElementById('ten').value;
+        if (!authorName) {
+            showToast('Vui lòng nhập tên tác giả trước khi tải ảnh!', 'warning');
+            return;
+        }
+
+        showToast('Đang tải lên ảnh...', 'info');
+        const formData = new FormData();
+        formData.append('file', file);
+        
+        try {
+            const token = localStorage.getItem('authToken');
+            const res = await fetch(`/api/upload/author-avatar?authorName=${encodeURIComponent(authorName)}`, {
+                method: 'POST',
+                headers: { 'Authorization': `Bearer ${token}` },
+                body: formData
+            });
+            
+            if (res.ok) {
+                const data = await res.json();
+                document.getElementById('anh_daidien').value = data.url;
+                updatePreview(data.url);
+                showToast('Tải lên thành công!');
+            } else {
+                showToast('Lỗi khi tải ảnh lên', 'error');
+            }
+        } catch (err) {
+            showToast('Lỗi kết nối server', 'error');
+        }
+    };
+
+    document.addEventListener('DOMContentLoaded', () => {
+        loadData();
+        
+        const avatarInput = document.getElementById('anh_daidien');
+        const uploadZone = document.getElementById('avatar-upload-zone');
+
+        // Sync preview when manual URL change
+        if (avatarInput) {
+            avatarInput.addEventListener('input', (e) => updatePreview(e.target.value));
+        }
+
+        if (uploadZone) {
+            uploadZone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                uploadZone.classList.add('border-yellow-500', 'bg-yellow-50/50');
+            });
+
+            uploadZone.addEventListener('dragleave', () => {
+                uploadZone.classList.remove('border-yellow-500', 'bg-yellow-50/50');
+            });
+
+            uploadZone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                uploadZone.classList.remove('border-yellow-500', 'bg-yellow-50/50');
+                handleZoneUpload(e.dataTransfer.files[0]);
+            });
+
+            uploadZone.addEventListener('paste', (e) => {
+                const items = (e.clipboardData || e.originalEvent.clipboardData).items;
+                for (let i = 0; i < items.length; i++) {
+                    if (items[i].type.indexOf("image") !== -1) {
+                        handleZoneUpload(items[i].getAsFile());
+                        break;
+                    }
+                }
+            });
+        }
+
+        // Global paste listener for the modal
+        document.addEventListener('paste', (e) => {
+            const modal = document.getElementById('tacGiaModal');
+            if (modal && !modal.classList.contains('hidden')) {
+                if (!['INPUT', 'TEXTAREA'].includes(e.target.tagName)) {
+                    const items = (e.clipboardData || e.originalEvent.clipboardData).items;
+                    for (let i = 0; i < items.length; i++) {
+                        if (items[i].type.indexOf("image") !== -1) {
+                            handleZoneUpload(items[i].getAsFile());
+                            break;
+                        }
+                    }
+                }
+            }
+        });
+    });
+</script>
+}

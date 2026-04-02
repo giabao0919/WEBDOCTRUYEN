@@ -1,0 +1,146 @@
+@{
+    ViewData["Title"] = "Thống Kê Tổng Quan";
+}
+
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+    <!-- Stat Cards -->
+    <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-100 flex items-center">
+        <div class="p-4 rounded-full bg-blue-100 text-blue-600 mr-4">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+        </div>
+        <div>
+            <p class="text-sm font-medium text-gray-500">Tổng Truyện</p>
+            <h3 class="text-2xl font-bold text-gray-800" id="stat-truyen">...</h3>
+        </div>
+    </div>
+
+    <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-100 flex items-center">
+        <div class="p-4 rounded-full bg-green-100 text-green-600 mr-4">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+        </div>
+        <div>
+            <p class="text-sm font-medium text-gray-500">Người Dùng</p>
+            <h3 class="text-2xl font-bold text-gray-800" id="stat-user">...</h3>
+        </div>
+    </div>
+
+    <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-100 flex items-center">
+        <div class="p-4 rounded-full bg-yellow-100 text-yellow-600 mr-4">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg>
+        </div>
+        <div>
+            <p class="text-sm font-medium text-gray-500">Tác Giả</p>
+            <h3 class="text-2xl font-bold text-gray-800" id="stat-tacgia">...</h3>
+        </div>
+    </div>
+
+    <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-100 flex items-center">
+        <div class="p-4 rounded-full bg-purple-100 text-purple-600 mr-4">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"></path></svg>
+        </div>
+        <div>
+            <p class="text-sm font-medium text-gray-500">Thể Loại</p>
+            <h3 class="text-2xl font-bold text-gray-800" id="stat-loai">...</h3>
+        </div>
+    </div>
+</div>
+
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-100 h-fit">
+        <h2 class="text-lg font-bold text-gray-800 mb-4">Hoạt Động Gần Đây</h2>
+        <p class="text-gray-500 text-sm">Chào mừng bạn đến với trang quản trị NetTruyen Clone.</p>
+    </div>
+
+    <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
+        <h2 class="text-lg font-bold text-gray-800 mb-4 flex items-center gap-2">
+            <svg class="w-5 h-5 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
+            Hệ Thống & Bảo Trì
+        </h2>
+        <div class="space-y-4">
+            <div class="p-4 bg-gray-50 rounded-lg border border-gray-100">
+                <p class="text-sm font-bold text-gray-700">Chuyển đổi cấu trúc ảnh</p>
+                <p class="text-xs text-gray-500 mt-1 mb-3">Di chuyển toàn bộ ảnh bìa truyện và ảnh tác giả cũ về cấu trúc thư mục mới thông minh hơn.</p>
+                <button onclick="startMigration()" id="btn-migration" class="w-full bg-blue-600 hover:bg-blue-700 text-white px-4 py-2.5 rounded-lg text-sm font-bold shadow-sm transition flex items-center justify-center gap-2">
+                    <svg id="migration-icon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                    Bắt đầu chuyển đổi ngay
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    async function loadStats() {
+        try {
+            // Load Truyens Count
+            const resTruyen = await fetch('/api/truyen?page=1&pageSize=1');
+            const dataTruyen = await resTruyen.json();
+            document.getElementById('stat-truyen').innerText = dataTruyen.totalItems || 0;
+
+            // Load Loais Count
+            const resLoai = await fetch('/api/loai');
+            const dataLoai = await resLoai.json();
+            document.getElementById('stat-loai').innerText = dataLoai.length || 0;
+
+            // Load TacGias Count
+            const resTacGia = await fetch('/api/tacgia');
+            const dataTacGia = await resTacGia.json();
+            document.getElementById('stat-tacgia').innerText = dataTacGia.length || 0;
+
+            // Load Users Count (requires admin token)
+            try {
+                const resUser = await apiFetch('/api/users');
+                if (resUser.ok) {
+                    const dataUser = await resUser.json();
+                    document.getElementById('stat-user').innerText = dataUser.length || 0;
+                } else {
+                    document.getElementById('stat-user').innerText = 'N/A';
+                }
+            } catch(e) {
+                document.getElementById('stat-user').innerText = 'N/A';
+            }
+
+        } catch (e) {
+            console.error('Loading stats failed', e);
+        }
+    }
+    
+    async function startMigration() {
+        if (!confirm('Hệ thống sẽ quét và di chuyển toàn bộ ảnh bìa/avatar hiện có vào thư mục riêng theo tên. Bạn có chắc chắn muốn thực hiện?')) return;
+
+        const btn = document.getElementById('btn-migration');
+        const icon = document.getElementById('migration-icon');
+        
+        btn.disabled = true;
+        btn.classList.add('opacity-70', 'cursor-not-allowed');
+        icon.classList.add('animate-spin');
+        btn.innerHTML = `<svg class="animate-spin w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg> Đang xử lý...`;
+
+        try {
+            const res = await apiFetch('/api/migration/migrate-images', {
+                method: 'POST'
+            });
+            const data = await res.json();
+            
+            if (res.ok) {
+                alert(`Thành công!\n- Đã chuyển ${data.truyenMigrated} ảnh bìa truyện.\n- Đã chuyển ${data.authorMigrated} ảnh tác giả.`);
+                location.reload();
+            } else {
+                alert('Lỗi: ' + (data.message || 'Không rõ nguyên nhân'));
+            }
+        } catch (e) {
+            console.error(e);
+            if (e.message !== 'Unauthorized') {
+                alert('Lỗi kết nối server hoặc lỗi xử lý!');
+            }
+        } finally {
+            btn.disabled = false;
+            btn.classList.remove('opacity-70', 'cursor-not-allowed');
+            btn.innerHTML = `<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg> Bắt đầu chuyển đổi ngay`;
+        }
+    }
+    
+    document.addEventListener('DOMContentLoaded', loadStats);
+</script>
+}

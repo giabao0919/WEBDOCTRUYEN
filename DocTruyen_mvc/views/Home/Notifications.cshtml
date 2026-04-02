@@ -1,0 +1,134 @@
+@{
+    ViewData["Title"] = "Thông báo - DocTruyen";
+    Layout = "_Layout";
+}
+
+<div class="container mx-auto px-4 py-8 max-w-3xl">
+    <!-- Header -->
+    <div class="flex items-center justify-between mb-6">
+        <div>
+            <h1 class="text-2xl font-bold text-gray-900 flex items-center gap-3">
+                <span class="text-3xl">🔔</span> Thông báo
+            </h1>
+            <p id="unread-count-text" class="text-gray-500 text-sm mt-1"></p>
+        </div>
+        <button onclick="markAllRead()"
+                class="text-sm text-blue-600 hover:text-blue-800 font-medium border border-blue-200 hover:border-blue-400 px-4 py-2 rounded-lg transition">
+            Đánh dấu tất cả đã đọc
+        </button>
+    </div>
+
+    <div id="notifications-list">
+        <div class="text-center py-12 text-gray-400">
+            <div class="text-4xl mb-3 animate-pulse">🔔</div>
+            <p class="text-sm">Đang tải thông báo...</p>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    const token = localStorage.getItem('authToken') || '';
+
+    function getHeaders() {
+        return { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` };
+    }
+
+    async function loadNotifications() {
+        try {
+            const res = await fetch('/api/notifications', { headers: getHeaders() });
+            if (!res.ok) { if (res.status === 401) window.location.href = '/Auth/Login'; return; }
+            const data = await res.json();
+
+            const unread = data.unreadCount || 0;
+            document.getElementById('unread-count-text').textContent =
+                unread > 0 ? `Bạn có ${unread} thông báo chưa đọc` : 'Tất cả đã đọc';
+
+            renderNotifications(data.notifications || []);
+        } catch (e) {
+            console.error(e);
+        }
+    }
+
+    function renderNotifications(items) {
+        const el = document.getElementById('notifications-list');
+        if (!items.length) {
+            el.innerHTML = `
+                <div class="text-center py-16">
+                    <div class="text-5xl mb-4">🔕</div>
+                    <p class="text-gray-500 font-medium">Chưa có thông báo nào</p>
+                </div>`;
+            return;
+        }
+
+        el.innerHTML = `<div class="space-y-2">` + items.map(n => {
+            if (!n || typeof n !== 'object') return '';
+            
+            // Try ALL possible property names for title
+            const title = n.tieuDe || n.TieuDe || n.title || n.Title || 'Thông báo';
+            
+            // Try ALL possible property names for message/content
+            const message = n.noiDung || n.NoiDung || n.message || n.Message || n.content || n.Content || '';
+            
+            // Try ALL possible property names for link
+            const link = n.lienKet || n.LienKet || n.link || n.Link || '';
+            
+            // Try ALL possible property names for ID
+            const id = n.id || n.Id || Math.random();
+            
+            // Try ALL possible property names for DaDoc (isRead)
+            const isRead = (n.daDoc !== undefined ? n.daDoc : (n.DaDoc !== undefined ? n.DaDoc : (n.isRead !== undefined ? n.isRead : false)));
+            
+            // Try ALL possible property names for TaoLuc (createdAt)
+            const createdAt = n.taoLuc || n.TaoLuc || n.createdAt || n.CreatedAt || new Date();
+
+            return `
+                <div id="noti-${id}" onclick="markRead(${id}, '${link}')"
+                     class="flex items-start gap-4 p-4 rounded-xl cursor-pointer transition border
+                            ${isRead ? 'bg-white border-gray-100 hover:border-gray-200' : 'bg-blue-50 border-blue-200 hover:border-blue-400'}">
+                    <div class="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 text-xl mt-0.5
+                                ${isRead ? 'bg-gray-100' : 'bg-blue-100'}">
+                        🔔
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center justify-between gap-2">
+                            <p class="font-semibold text-gray-900 text-sm truncate">${title}</p>
+                            ${!isRead ? '<span class="w-2 h-2 bg-blue-500 rounded-full flex-shrink-0"></span>' : ''}
+                        </div>
+                        <p class="text-gray-600 text-sm mt-0.5 leading-snug">${message}</p>
+                        <p class="text-xs text-gray-400 mt-1">${new Date(createdAt).toLocaleString('vi-VN')}</p>
+                    </div>
+                </div>
+            `;
+        }).join('') + `</div>`;
+    }
+
+    async function markRead(id, link) {
+        try {
+            await fetch(`/api/notifications/${id}/read`, { method: 'PUT', headers: getHeaders() });
+            const el = document.getElementById(`noti-${id}`);
+            if (el) {
+                el.classList.remove('bg-blue-50', 'border-blue-200', 'hover:border-blue-400');
+                el.classList.add('bg-white', 'border-gray-100', 'hover:border-gray-200');
+                const dot = el.querySelector('.bg-blue-500');
+                if (dot) dot.remove();
+            }
+            // Update unread count in header badge
+            if (typeof updateNotificationBadge === 'function') updateNotificationBadge();
+        } catch (e) {}
+
+        if (link) setTimeout(() => window.location.href = link, 150);
+    }
+
+    async function markAllRead() {
+        try {
+            await fetch('/api/notifications/read-all', { method: 'PUT', headers: getHeaders() });
+            document.getElementById('unread-count-text').textContent = 'Tất cả đã đọc';
+            loadNotifications();
+            if (typeof updateNotificationBadge === 'function') updateNotificationBadge();
+        } catch (e) {}
+    }
+
+    loadNotifications();
+</script>
+}

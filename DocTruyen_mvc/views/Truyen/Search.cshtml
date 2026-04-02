@@ -1,0 +1,112 @@
+@model List<DocTruyen.Models.Truyen>
+@{
+    ViewData["Title"] = $"Tìm kiếm \"{ViewBag.Keyword ?? ""}\" - NetTruyen Clone";
+    Layout = "_Layout";
+}
+@{
+    string q = ViewBag.Keyword ?? "";
+    int page = ViewBag.Page;
+    int totalPages = ViewBag.TotalPages;
+    int total = ViewBag.Total;
+}
+
+<header class="bg-gray-100 py-4 border-b">
+    <div class="container mx-auto px-4">
+        <h1 class="text-2xl font-bold text-gray-800">Kết quả tìm kiếm cho: <span class="text-blue-600">"@q"</span></h1>
+        <p class="text-gray-600 mt-1">@total kết quả được tìm thấy</p>
+    </div>
+</header>
+
+
+<main class="container mx-auto px-4 py-8">
+    <div class="flex flex-col lg:flex-row gap-8">
+        <div class="lg:w-3/4">
+            <div class="flex items-center justify-between mb-5 border-b border-gray-300 pb-3">
+                <div>
+                    @if (!string.IsNullOrEmpty(q))
+                    {
+                        <h1 class="text-xl font-bold text-gray-800">Kết quả tìm kiếm: "<span class="text-blue-600">@q</span>"</h1>
+                        <p class="text-sm text-gray-500 mt-1">Tìm thấy @total truyện</p>
+                    }
+                    else
+                    {
+                        <h1 class="text-xl font-bold text-gray-800">Tất cả truyện</h1>
+                        <p class="text-sm text-gray-500 mt-1">@total truyện</p>
+                    }
+                </div>
+            </div>
+
+            @if (Model.Any())
+            {
+                <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+                    @foreach (var truyen in Model)
+                    {
+                        <a href="/Truyen/Detail/@truyen.Id" class="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-xl transition-all duration-200 cursor-pointer group hover:-translate-y-1">
+                            <div class="relative">
+                                <img src="@(string.IsNullOrEmpty(truyen.Anh) ? "https://via.placeholder.com/200x300/cccccc/000000?text=" + Uri.EscapeDataString(truyen.Ten ?? "Truyen") : truyen.Anh)"
+                                     alt="@truyen.Ten" class="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-300"
+                                     onerror="this.src='https://via.placeholder.com/200x300/cccccc/000000?text=@Uri.EscapeDataString(truyen.Ten ?? "Truyen")'">
+                                <div class="absolute top-2 right-2 @(truyen.TrangThai == 1 ? "bg-green-500" : "bg-orange-500") text-white text-[10px] px-2 py-0.5 rounded font-bold">
+                                    @(truyen.TrangThai == 1 ? "Full" : "Đang ra")
+                                </div>
+                            </div>
+                            <div class="p-3">
+                                <h3 class="text-sm font-bold line-clamp-2 group-hover:text-blue-600 transition">@truyen.Ten</h3>
+                                <p class="text-xs text-gray-400 mt-1 truncate">@(truyen.TacGia?.Ten ?? "Đang cập nhật")</p>
+                                <div class="flex items-center justify-between mt-2">
+                                    <span class="text-xs text-gray-400">👁️ @truyen.LuotXem</span>
+                                    <span class="text-[10px] bg-blue-100 text-blue-600 px-2 py-0.5 rounded truncate max-w-[80px]">
+                                        @(truyen.TruyenLoais != null && truyen.TruyenLoais.Any() ? truyen.TruyenLoais.First().Loai?.Ten : "")
+                                    </span>
+                                </div>
+                            </div>
+                        </a>
+                    }
+                </div>
+
+                <!-- Phân trang -->
+                @if (totalPages > 1)
+                {
+                    <div class="flex justify-center gap-2 mt-8 flex-wrap">
+                        @if (page > 1)
+                        {
+                            <a href="/Truyen/Search?q=@q&page=@(page - 1)" class="px-4 py-2 rounded-full bg-white border border-gray-300 hover:bg-blue-600 hover:text-white transition text-sm font-semibold">◀</a>
+                        }
+                        @for (int i = Math.Max(1, page - 2); i <= Math.Min(totalPages, page + 2); i++)
+                        {
+                            <a href="/Truyen/Search?q=@q&page=@i" class="px-4 py-2 rounded-full border text-sm font-semibold @(i == page ? "bg-blue-600 text-white border-blue-600" : "bg-white border-gray-300 hover:bg-blue-50")">@i</a>
+                        }
+                        @if (page < totalPages)
+                        {
+                            <a href="/Truyen/Search?q=@q&page=@(page + 1)" class="px-4 py-2 rounded-full bg-white border border-gray-300 hover:bg-blue-600 hover:text-white transition text-sm font-semibold">▶</a>
+                        }
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="text-center py-20 text-gray-400">
+                    <span class="text-7xl">🔎</span>
+                    <p class="mt-4 text-xl font-medium">Không tìm thấy truyện nào</p>
+                    <a href="/Home/Index" class="mt-4 inline-block text-blue-600 hover:underline">Về trang chủ</a>
+                </div>
+            }
+        </div>
+
+        <!-- Sidebar thể loại -->
+        <aside class="lg:w-1/4">
+            <div class="bg-white rounded-xl shadow-md p-4 sticky top-24">
+                <h2 class="font-bold text-lg mb-4 border-b pb-2 uppercase">🏷️ Thể loại</h2>
+                <div class="flex flex-wrap gap-2">
+                    @if (ViewBag.TheLoai != null)
+                    {
+                        foreach (var loai in ViewBag.TheLoai)
+                        {
+                            <a href="/Truyen/TheLoai/@loai.Id" class="bg-gray-100 px-3 py-1.5 text-xs rounded-md hover:bg-blue-600 hover:text-white transition font-medium">@loai.Ten</a>
+                        }
+                    }
+                </div>
+            </div>
+        </aside>
+    </div>
+</main>

@@ -1,0 +1,517 @@
+@{
+    ViewData["Title"] = "Thư viện của tôi - NetTruyen Clone";
+    Layout = "_Layout";
+}
+<meta charset="UTF-8">
+<header class="bg-gray-100 py-4 border-b">
+    <div class="container mx-auto px-4">
+        <h1 class="text-2xl font-bold text-gray-800">Thư viện của tôi</h1>
+        <p class="text-gray-600 mt-1">Quản lý truyện theo dõi và lịch sử đọc</p>
+    </div>
+</header>
+
+<!-- Breadcrumb -->
+<div class="bg-white border-b py-2">
+    <div class="container mx-auto px-4 text-sm text-gray-500 flex gap-2">
+        <a href="/Home/Index" class="hover:text-blue-600">Trang chủ</a>
+        <span>/</span>
+        <span class="text-gray-800 font-medium">Thư viện của tôi</span>
+    </div>
+</div>
+
+<main class="container mx-auto px-4 py-8">
+    <!-- Tab Navigation -->
+    <div class="mb-6">
+        <div class="border-b border-gray-200">
+            <nav class="-mb-px flex space-x-8">
+                <button id="favoritesTab" class="tab-button active whitespace-nowrap py-2 px-1 border-b-2 font-medium text-sm border-blue-500 text-blue-600">
+                    <span class="flex items-center gap-2">
+                        <span class="text-lg">❤️</span>
+                        Truyện theo dõi
+                        <span id="favoritesCount" class="bg-blue-100 text-blue-600 px-2 py-0.5 rounded-full text-xs">0</span>
+                    </span>
+                </button>
+                <button id="historyTab" class="tab-button whitespace-nowrap py-2 px-1 border-b-2 font-medium text-sm border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300">
+                    <span class="flex items-center gap-2">
+                        <span class="text-lg">📖</span>
+                        Lịch sử đọc
+                        <span id="historyCount" class="bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full text-xs">0</span>
+                    </span>
+                </button>
+            </nav>
+        </div>
+    </div>
+
+    <!-- Tab Content -->
+    <div id="tabContent">
+        <!-- Favorites Tab -->
+        <div id="favoritesContent" class="tab-content">
+            <!-- Loading State -->
+            <div id="favoritesLoading" class="text-center py-16">
+                <div class="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+                <p class="mt-4 text-gray-600">Đang tải truyện theo dõi...</p>
+            </div>
+
+            <!-- Controls -->
+            <div id="favoritesControls" class="hidden flex items-center justify-between mb-6">
+                <div>
+                    <h2 class="text-xl font-bold text-gray-800 flex items-center gap-2">
+                        <span class="text-2xl">❤️</span>
+                        Truyện theo dõi
+                    </h2>
+                    <p id="favoritesDesc" class="text-sm text-gray-600 mt-1">0 truyện đã theo dõi</p>
+                </div>
+                <div class="flex gap-3">
+                    <select id="favoritesSort" class="border border-gray-300 rounded px-3 py-2 text-sm" onchange="loadFavorites()">
+                        <option value="newest">Mới theo dõi nhất</option>
+                        <option value="oldest">Cũ nhất</option>
+                        <option value="title">Theo tên A-Z</option>
+                        <option value="author">Theo tác giả A-Z</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Favorites Grid -->
+            <div id="favoritesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"></div>
+
+            <!-- Empty State -->
+            <div id="favoritesEmpty" class="hidden text-center py-16">
+                <div class="text-6xl mb-4">❤️</div>
+                <h3 class="text-xl font-bold text-gray-600 mb-2">Chưa có truyện theo dõi</h3>
+                <p class="text-gray-500 mb-6">Bạn chưa theo dõi truyện nào. Hãy thêm các bộ truyện yêu thích vào danh sách!</p>
+                <a href="/Home/Index" class="inline-block bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition">
+                    Khám phá truyện
+                </a>
+            </div>
+        </div>
+
+        <!-- History Tab -->
+        <div id="historyContent" class="tab-content hidden">
+            <!-- Loading State -->
+            <div id="historyLoading" class="text-center py-16">
+                <div class="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+                <p class="mt-4 text-gray-600">Đang tải lịch sử đọc...</p>
+            </div>
+
+            <!-- Controls -->
+            <div id="historyControls" class="hidden flex items-center justify-between mb-6">
+                <div>
+                    <h2 class="text-xl font-bold text-gray-800 flex items-center gap-2">
+                        <span class="text-2xl">📖</span>
+                        Lịch sử đọc
+                    </h2>
+                    <p id="historyDesc" class="text-sm text-gray-600 mt-1">0 truyện đã đọc</p>
+                </div>
+                <div class="flex gap-3">
+                    <select id="historySort" class="border border-gray-300 rounded px-3 py-2 text-sm" onchange="loadHistory()">
+                        <option value="newest">Mới đọc nhất</option>
+                        <option value="oldest">Cũ nhất</option>
+                        <option value="title">Theo tên A-Z</option>
+                    </select>
+                    <button onclick="clearHistory()" class="bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600 transition flex items-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                        </svg>
+                        Xóa lịch sử
+                    </button>
+                </div>
+            </div>
+
+            <!-- History Grid -->
+            <div id="historyGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+
+            <!-- Empty State -->
+            <div id="historyEmpty" class="hidden text-center py-16">
+                <div class="text-6xl mb-4">📚</div>
+                <h3 class="text-xl font-bold text-gray-600 mb-2">Chưa có lịch sử đọc</h3>
+                <p class="text-gray-500 mb-6">Bạn chưa đọc truyện nào. Hãy bắt đầu khám phá các bộ truyện hay!</p>
+                <a href="/Home/Index" class="inline-block bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition">
+                    Khám phá truyện
+                </a>
+            </div>
+        </div>
+    </div>
+</main>
+
+@section Scripts {
+    <script>
+        let favoritesData = [];
+        let historyData = [];
+        let currentTab = 'favorites';
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('✓ ThuVien.cshtml loaded');
+            console.log('Token:', getToken() ? '✓ Exists' : '✗ Missing');
+            console.log('initial data:', {favoritesData, historyData});
+            
+            setupTabs();
+
+            // Check URL parameter for initial tab
+            const urlParams = new URLSearchParams(window.location.search);
+            const initialTab = urlParams.get('tab') || 'favorites';
+            console.log('Switching to tab:', initialTab);
+            switchTab(initialTab);
+        });
+
+        function setupTabs() {
+            const favoritesTab = document.getElementById('favoritesTab');
+            const historyTab = document.getElementById('historyTab');
+
+            favoritesTab.addEventListener('click', () => switchTab('favorites'));
+            historyTab.addEventListener('click', () => switchTab('history'));
+        }
+
+        function switchTab(tab) {
+            currentTab = tab;
+
+            // Update URL without page reload
+            const url = new URL(window.location);
+            url.searchParams.set('tab', tab);
+            window.history.pushState({}, '', url);
+
+            // Update tab buttons
+            document.querySelectorAll('.tab-button').forEach(btn => {
+                btn.classList.remove('active', 'border-blue-500', 'text-blue-600');
+                btn.classList.add('border-transparent', 'text-gray-500');
+            });
+
+            document.getElementById(tab + 'Tab').classList.add('active', 'border-blue-500', 'text-blue-600');
+            document.getElementById(tab + 'Tab').classList.remove('border-transparent', 'text-gray-500');
+
+            // Update tab content
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.add('hidden');
+            });
+            document.getElementById(tab + 'Content').classList.remove('hidden');
+
+            // Load data if not loaded yet
+            if (tab === 'favorites' && favoritesData.length === 0) {
+                loadFavorites();
+            } else if (tab === 'history' && historyData.length === 0) {
+                loadHistory();
+            }
+        }
+
+        async function loadFavorites() {
+            console.log('📥 Loading favorites...');
+            try {
+                const token = getToken();
+                console.log('Token present:', !!token);
+                
+                const response = await fetch('/api/favorites', {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+
+                console.log('API Response status:', response.status);
+
+                if (response.ok) {
+                    favoritesData = await response.json();
+                    console.log('✓ Got favorites data:', favoritesData.length, 'items');
+                    sortFavorites();
+                    renderFavorites();
+                } else if (response.status === 401) {
+                    console.error('❌ Unauthorized (token may be expired)');
+                    showToast('Phiên đăng nhập đã hết hạn', 'error');
+                    setTimeout(() => window.location.href = '/Auth/Login', 2000);
+                } else {
+                    const error = await response.json();
+                    console.error('❌ API Error:', error);
+                    showToast(error.message || 'Không thể tải truyện theo dõi', 'error');
+                }
+            } catch (error) {
+                console.error('❌ Fetch error:', error);
+                showToast('Lỗi kết nối server', 'error');
+            } finally {
+                document.getElementById('favoritesLoading').classList.add('hidden');
+            }
+        }
+
+        async function loadHistory() {
+            console.log('📥 Loading history...');
+            try {
+                const token = getToken();
+                console.log('Token present:', !!token);
+                
+                const response = await fetch('/api/history', {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+
+                console.log('API Response status:', response.status);
+
+                if (response.ok) {
+                    historyData = await response.json();
+                    console.log('✓ Got history data:', historyData.length, 'items');
+                    sortHistory();
+                    renderHistory();
+                } else if (response.status === 401) {
+                    console.error('❌ Unauthorized (token may be expired)');
+                    showToast('Phiên đăng nhập đã hết hạn', 'error');
+                    setTimeout(() => window.location.href = '/Auth/Login', 2000);
+                } else {
+                    const error = await response.json();
+                    console.error('❌ API Error:', error);
+                    showToast(error.message || 'Không thể tải lịch sử đọc', 'error');
+                }
+            } catch (error) {
+                console.error('❌ Fetch error:', error);
+                showToast('Lỗi kết nối server', 'error');
+            } finally {
+                document.getElementById('historyLoading').classList.add('hidden');
+            }
+        }
+
+        function sortFavorites() {
+            const sortBy = document.getElementById('favoritesSort').value;
+
+            switch (sortBy) {
+                case 'newest':
+                    favoritesData.sort((a, b) => new Date(b.themLuc) - new Date(a.themLuc));
+                    break;
+                case 'oldest':
+                    favoritesData.sort((a, b) => new Date(a.themLuc) - new Date(b.themLuc));
+                    break;
+                case 'title':
+                    favoritesData.sort((a, b) => (a.truyen?.ten || '').localeCompare(b.truyen?.ten || ''));
+                    break;
+                case 'author':
+                    favoritesData.sort((a, b) => (a.truyen?.tacGia?.ten || '').localeCompare(b.truyen?.tacGia?.ten || ''));
+                    break;
+            }
+        }
+
+        function sortHistory() {
+            const sortBy = document.getElementById('historySort').value;
+
+            switch (sortBy) {
+                case 'newest':
+                    historyData.sort((a, b) => new Date(b.lastReadAt) - new Date(a.lastReadAt));
+                    break;
+                case 'oldest':
+                    historyData.sort((a, b) => new Date(a.lastReadAt) - new Date(b.lastReadAt));
+                    break;
+                case 'title':
+                    historyData.sort((a, b) => (a.truyen?.ten || '').localeCompare(b.truyen?.ten || ''));
+                    break;
+            }
+        }
+
+        function renderFavorites() {
+            const grid = document.getElementById('favoritesGrid');
+            const count = document.getElementById('favoritesCount');
+            const desc = document.getElementById('favoritesDesc');
+            const controls = document.getElementById('favoritesControls');
+            const empty = document.getElementById('favoritesEmpty');
+
+            count.textContent = favoritesData.length;
+
+            if (favoritesData.length === 0) {
+                controls.classList.add('hidden');
+                grid.innerHTML = '';
+                empty.classList.remove('hidden');
+                return;
+            }
+
+            controls.classList.remove('hidden');
+            empty.classList.add('hidden');
+            desc.textContent = `${favoritesData.length} truyện đã theo dõi`;
+
+            grid.innerHTML = favoritesData.map(favorite => `
+                <div class="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-xl transition-all duration-200 group">
+                    <div class="relative">
+                        <img src="${favorite.truyen?.anh || `https://picsum.photos/200/300?random=${favorite.truyenId}`}"
+                             alt="${favorite.truyen?.ten || 'Truyện'}" class="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-300">
+                        <div class="absolute top-2 left-2 bg-pink-500 text-white text-xs px-2 py-1 rounded font-bold flex items-center gap-1">
+                            <span>❤️</span>
+                        </div>
+                        <button onclick="removeFavorite(${favorite.id})"
+                                class="absolute top-2 right-2 bg-red-500 text-white text-xs px-2 py-1 rounded font-bold opacity-0 group-hover:opacity-100 transition-opacity">
+                            ✕
+                        </button>
+                    </div>
+                    <div class="p-3">
+                        <h3 class="text-sm font-bold line-clamp-2 group-hover:text-blue-600 transition">
+                            <a href="/Truyen/Detail/${favorite.truyenId}">${favorite.truyen?.ten || 'Truyện không xác định'}</a>
+                        </h3>
+                        <p class="text-xs text-gray-500 truncate mt-1">${favorite.truyen?.tacGia?.ten || 'Đang cập nhật'}</p>
+                        <div class="flex items-center justify-between mt-2">
+                            <span class="text-xs text-gray-400">👁️ ${favorite.truyen?.luotXem || 0}</span>
+                            <span class="text-xs bg-blue-100 text-blue-600 px-2 py-0.5 rounded truncate ml-2">
+                                ${favorite.truyen?.truyenLoais?.[0]?.loai?.ten || 'Chưa phân loại'}
+                            </span>
+                        </div>
+                        <p class="text-xs text-gray-400 mt-1">
+                            Thêm: ${new Date(favorite.themLuc).toLocaleDateString('vi-VN')}
+                        </p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderHistory() {
+            const grid = document.getElementById('historyGrid');
+            const count = document.getElementById('historyCount');
+            const desc = document.getElementById('historyDesc');
+            const controls = document.getElementById('historyControls');
+            const empty = document.getElementById('historyEmpty');
+
+            count.textContent = historyData.length;
+
+            if (historyData.length === 0) {
+                controls.classList.add('hidden');
+                grid.innerHTML = '';
+                empty.classList.remove('hidden');
+                return;
+            }
+
+            controls.classList.remove('hidden');
+            empty.classList.add('hidden');
+            desc.textContent = `${historyData.length} truyện đã đọc`;
+
+            grid.innerHTML = historyData.map(item => `
+                <div class="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-xl transition-all duration-200">
+                    <div class="flex">
+                        <div class="w-24 h-32 flex-shrink-0">
+                            <img src="${item.truyen?.anh || `https://picsum.photos/200/300?random=${item.truyenId}`}"
+                                 alt="${item.truyen?.ten || 'Truyện'}" class="w-full h-full object-cover">
+                        </div>
+                        <div class="flex-1 p-4">
+                            <h3 class="font-bold text-sm line-clamp-2 hover:text-blue-600 transition">
+                                <a href="/Truyen/Detail/${item.truyenId}">${item.truyen?.ten || 'Truyện không xác định'}</a>
+                            </h3>
+                            <p class="text-xs text-gray-500 mt-1">
+                                Đọc đến: <span class="font-medium">${item.chap?.tieude || `Chương ${item.chap?.so_chap || '?'}`}</span>
+                            </p>
+                            <p class="text-xs text-gray-400 mt-1">
+                                ${new Date(item.lastReadAt).toLocaleString('vi-VN')}
+                            </p>
+                            <div class="flex items-center justify-between mt-3">
+                                <a href="/Truyen/DocChuong/${item.chapId}"
+                                   class="bg-blue-600 text-white px-3 py-1 rounded text-xs hover:bg-blue-700 transition">
+                                    Đọc tiếp
+                                </a>
+                                <button onclick="removeFromHistory(${item.id})"
+                                        class="text-red-500 hover:text-red-700 text-xs">
+                                    Xóa
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        async function removeFavorite(favoriteId) {
+            if (!confirm('Bỏ theo dõi truyện này?')) return;
+
+            try {
+                const response = await fetch(`/api/favorites/${favoriteId}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${getToken()}`
+                    }
+                });
+
+                if (response.ok) {
+                    const result = await response.json();
+                    showToast(result.message || 'Đã bỏ theo dõi', 'success');
+                    favoritesData = favoritesData.filter(item => item.id !== favoriteId);
+                    renderFavorites();
+                    document.getElementById('favoritesCount').textContent = favoritesData.length;
+                } else {
+                    const error = await response.json();
+                    showToast(error.message || 'Không thể bỏ theo dõi', 'error');
+                }
+            } catch (error) {
+                console.error('Error removing favorite:', error);
+                showToast('Lỗi kết nối server', 'error');
+            }
+        }
+
+        async function removeFromHistory(historyId) {
+            if (!confirm('Xóa truyện này khỏi lịch sử đọc?')) return;
+
+            try {
+                const response = await fetch(`/api/history/${historyId}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${getToken()}`
+                    }
+                });
+
+                if (response.ok) {
+                    const result = await response.json();
+                    showToast(result.message || 'Đã xóa khỏi lịch sử đọc', 'success');
+                    historyData = historyData.filter(item => item.id !== historyId);
+                    renderHistory();
+                    document.getElementById('historyCount').textContent = historyData.length;
+                } else {
+                    const error = await response.json();
+                    showToast(error.message || 'Không thể xóa', 'error');
+                }
+            } catch (error) {
+                console.error('Error removing from history:', error);
+                showToast('Lỗi kết nối server', 'error');
+            }
+        }
+
+        async function clearHistory() {
+            if (!confirm('Bạn có chắc muốn xóa toàn bộ lịch sử đọc?')) return;
+
+            try {
+                const response = await fetch('/api/history', {
+                    method: 'DELETE',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${getToken()}`
+                    }
+                });
+
+                if (response.ok) {
+                    const result = await response.json();
+                    showToast(result.message || 'Đã xóa lịch sử đọc', 'success');
+                    historyData = [];
+                    renderHistory();
+                    document.getElementById('historyCount').textContent = '0';
+                } else {
+                    const error = await response.json();
+                    showToast(error.message || 'Không thể xóa lịch sử', 'error');
+                }
+            } catch (error) {
+                console.error('Error clearing history:', error);
+                showToast('Lỗi kết nối server', 'error');
+            }
+        }
+
+        function getToken() {
+            return localStorage.getItem('authToken') || '';
+        }
+
+        function showToast(message, type = 'info') {
+            const existingToast = document.querySelector('.toast-notification');
+            if (existingToast) existingToast.remove();
+
+            const toast = document.createElement('div');
+            toast.className = `toast-notification fixed top-5 right-5 px-4 py-2 rounded-lg text-white z-50 ${
+                type === 'success' ? 'bg-green-500' :
+                type === 'error' ? 'bg-red-500' : 'bg-blue-500'
+            }`;
+            toast.textContent = message;
+            document.body.appendChild(toast);
+
+            setTimeout(() => {
+                toast.remove();
+            }, 3000);
+        }
+    </script>
+}

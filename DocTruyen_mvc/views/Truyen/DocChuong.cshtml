@@ -1,0 +1,544 @@
+@model DocTruyen.Models.Chap
+@{
+    ViewData["Title"] = $"Chương {Model.SoChap} - {Model.Truyen?.Ten}";
+    Layout = "_Layout";
+}
+
+<style>
+    body.dark-mode { background: #1a1a2e; color: #e0e0e0; }
+    body.dark-mode .reader-box { background: #16213e; color: #d0d0d0; }
+    body.dark-mode header { background: #0f3460; }
+    body.dark-mode .chap-nav { background: #16213e; border-color: #333; }
+    .reader-content { font-size: 1.05rem; line-height: 2; white-space: pre-wrap; word-break: break-word; }
+</style>
+
+<!-- Header đọc truyện -->
+<header class="bg-blue-700/95 backdrop-blur-md text-white shadow-lg sticky top-[56px] z-40 transition-all duration-300 border-b border-white/10" id="reading-header">
+    <div class="container mx-auto px-4 py-2">
+        <div class="flex flex-col md:grid md:grid-cols-3 items-center gap-3">
+            <!-- Left Section: Back & Title -->
+            <div class="flex items-center w-full md:w-auto">
+                <a href="/Truyen/Detail/@Model.TruyenId" class="flex items-center gap-2 font-bold hover:text-yellow-300 transition truncate max-w-full">
+                    <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+                    <span class="truncate">@Model.Truyen?.Ten</span>
+                </a>
+            </div>
+
+            <!-- Center Section: Reading Controls -->
+            <div class="flex items-center justify-center gap-3 w-full md:w-auto">
+                <div class="flex items-center bg-white/10 rounded-lg p-0.5 border border-white/20 shadow-inner">
+                    <button onclick="changeFontSize(-1)" class="w-9 h-9 flex items-center justify-center rounded hover:bg-white/20 text-sm font-bold transition" title="Giảm cỡ chữ">A-</button>
+                    <div class="w-px h-4 bg-white/20 mx-0.5"></div>
+                    <button onclick="changeFontSize(1)" class="w-9 h-9 flex items-center justify-center rounded hover:bg-white/20 text-sm font-bold transition" title="Tăng cỡ chữ">A+</button>
+                </div>
+                
+                <button onclick="toggleDarkMode()" class="w-10 h-10 flex items-center justify-center rounded-lg bg-white/10 hover:bg-white/20 border border-white/20 transition shadow-sm" title="Đổi chế độ sáng/tối" id="dark-btn">🌙</button>
+
+                <div class="relative min-w-[130px]">
+                    <select onchange="goToChap(this.value)" 
+                            class="appearance-none w-full bg-white/10 text-white text-sm rounded-lg pl-3 pr-9 py-2 border border-white/20 outline-none cursor-pointer hover:bg-white/20 transition shadow-sm" 
+                            id="chap-select">
+                        @foreach (var c in ViewBag.AllChaps)
+                        {
+                            <option value="@c.Id" selected="@(c.Id == Model.Id ? "selected" : null)" class="text-gray-900">Chương @c.SoChap</option>
+                        }
+                    </select>
+                    <div class="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none opacity-60">
+                        <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                    </div>
+                </div>
+            </div>
+
+            <div class="hidden md:block"></div>
+        </div>
+    </div>
+</header>
+
+<!-- Tiêu đề chương -->
+<div class="container mx-auto px-4 py-6 text-center">
+    <h1 class="text-2xl md:text-3xl font-black text-gray-800 dark:text-white" id="chap-title">
+        Chương @Model.SoChap
+        @if (!string.IsNullOrEmpty(Model.TieuDe))
+        {
+            <span class="text-blue-600">- @Model.TieuDe</span>
+        }
+    </h1>
+    <p class="text-sm text-gray-500 mt-2 font-medium">✨ Ngày đăng: @Model.NgayDang.ToString("dd/MM/yyyy")</p>
+</div>
+
+<!-- Thanh điều hướng trên -->
+<div class="container mx-auto px-4 py-3 flex justify-between items-center mb-4" id="nav-top">
+    @if (ViewBag.PrevChap != null)
+    {
+        <a href="/Truyen/DocChuong/@ViewBag.PrevChap.Id"
+           class="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-full font-bold shadow-md transition active:scale-95">
+            ◀ Chương @ViewBag.PrevChap.SoChap
+        </a>
+    }
+    else
+    {
+        <div></div>
+    }
+
+    <a href="/Truyen/Detail/@Model.TruyenId"
+       class="flex items-center gap-2 bg-white hover:bg-gray-100 text-gray-700 border border-gray-300 px-5 py-2.5 rounded-full font-bold shadow-sm transition active:scale-95 text-sm">
+        📋 Mục lục
+    </a>
+
+    @if (ViewBag.NextChap != null)
+    {
+        <a href="/Truyen/DocChuong/@ViewBag.NextChap.Id"
+           class="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-full font-bold shadow-md transition active:scale-95">
+            Chương @ViewBag.NextChap.SoChap ▶
+        </a>
+    }
+    else
+    {
+        <div></div>
+    }
+</div>
+
+<!-- Nội dung chương -->
+<div class="container mx-auto px-4 pb-8 max-w-3xl">
+    <div id="reader-box" class="reader-box bg-white rounded-xl shadow-lg p-6 md:p-10 transition-colors duration-300">
+        @if (!string.IsNullOrEmpty(Model.NoiDung))
+        {
+            <div id="reader-content" class="reader-content @(ViewBag.IsAdmin == true ? "border-t border-red-100" : "")">
+                @foreach (var line in Model.NoiDung.Split('\n'))
+                {
+                    var trimmedLine = line.Trim();
+                    if (string.IsNullOrEmpty(trimmedLine)) continue;
+
+                    // Detect if line is an image URL or path
+                    bool isImageUrl = trimmedLine.StartsWith("http") || 
+                                     trimmedLine.StartsWith("/") || 
+                                     trimmedLine.EndsWith(".jpg", StringComparison.OrdinalIgnoreCase) || 
+                                     trimmedLine.EndsWith(".png", StringComparison.OrdinalIgnoreCase) || 
+                                     trimmedLine.EndsWith(".jpeg", StringComparison.OrdinalIgnoreCase) || 
+                                     trimmedLine.EndsWith(".webp", StringComparison.OrdinalIgnoreCase);
+
+                    if (isImageUrl)
+                    {
+                        var encodedUrl = trimmedLine.Replace(" ", "%20");
+                        <img src="@encodedUrl" class="mx-auto block w-full max-w-full mb-2" 
+                             alt="Chapter content: @trimmedLine" loading="lazy" 
+                             onerror="console.error('Failed to load image: ' + this.src); this.style.border='2px solid red';"/>
+                    }
+                    else
+                    {
+                        <p class="mb-5 leading-relaxed">@trimmedLine</p>
+                    }
+                }
+            </div>
+        }
+        else if (ViewBag.IsLocked == true)
+        {
+            <div class="text-center py-16 px-6">
+                <div class="inline-block p-6 rounded-full bg-yellow-50 text-yellow-600 mb-6 border-2 border-yellow-200 shadow-inner">
+                    <span class="text-6xl">🔒</span>
+                </div>
+                <h2 class="text-2xl font-black text-gray-800 mb-3">Chương này yêu cầu trả phí</h2>
+                <p class="text-gray-500 mb-8 max-w-sm mx-auto">
+                    Đại hiệp cần tiêu tốn <span class="text-yellow-600 font-bold">@Model.GiaTien coin</span> để mở khóa và đọc tiếp nội dung chương này.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-3 justify-center">
+                    <button onclick="purchaseChap(@Model.Id, @Model.GiaTien)" 
+                            class="bg-yellow-500 hover:bg-yellow-600 text-white font-bold px-8 py-3 rounded-lg shadow-lg transition active:scale-95 flex items-center justify-center gap-2">
+                        💎 Mở khóa ngay (@Model.GiaTien coin)
+                    </button>
+                    <a href="/Home/Wallet" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-8 py-3 rounded-lg shadow-lg transition active:scale-95 flex items-center justify-center gap-2">
+                        💰 Nạp thêm coin
+                    </a>
+                </div>
+                <p class="text-xs text-gray-400 mt-6 italic">* Sau khi mở khóa, bạn có thể xem lại chương này bất cứ lúc nào.</p>
+            </div>
+        }
+        else
+        {
+            <div class="text-center py-16 text-gray-400">
+                <span class="text-6xl">📭</span>
+                <p class="mt-4 font-medium text-lg">Nội dung đang được cập nhật...</p>
+            </div>
+        }
+    </div>
+
+    <!-- Đánh giá chương -->
+    <div class="mt-6 bg-white rounded-xl shadow-md p-5 text-center">
+        <p class="font-semibold text-gray-700 mb-3">Bạn thấy chương này thế nào?</p>
+        <div class="flex justify-center gap-4">
+            <button onclick="rateChap('like')" id="btn-like"
+                    class="flex items-center gap-2 px-6 py-2.5 rounded-full border-2 border-green-500 text-green-600 font-bold hover:bg-green-500 hover:text-white transition active:scale-95">
+                👍 Hay
+            </button>
+            <button onclick="rateChap('dislike')" id="btn-dislike"
+                    class="flex items-center gap-2 px-6 py-2.5 rounded-full border-2 border-red-400 text-red-500 font-bold hover:bg-red-400 hover:text-white transition active:scale-95">
+                👎 Dở
+            </button>
+        </div>
+    </div>
+
+    <!-- Bình luận chương -->
+    <div class="mt-6 bg-white rounded-xl shadow-md p-6">
+        <h2 class="text-lg font-bold text-gray-800 mb-4 flex items-center gap-2">
+            💬 Bình luận chương này
+            <span id="chap-comment-count" class="text-sm font-normal text-gray-400"></span>
+        </h2>
+
+        <!-- Form đăng bình luận -->
+        <div class="mb-5 pb-5 border-b border-gray-100">
+            <textarea id="chap-comment-content" rows="3" placeholder="Viết bình luận về chương này..."
+                      class="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 resize-none"></textarea>
+            <div class="flex justify-between items-center mt-2">
+                <p id="chap-comment-login-msg" class="text-xs text-gray-400 hidden">
+                    <a href="/Auth/Login" class="text-blue-500 hover:underline">Đăng nhập</a> để bình luận
+                </p>
+                <button onclick="postChapComment(null)"
+                        class="ml-auto bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm px-5 py-2 rounded-lg transition">
+                    Gửi
+                </button>
+            </div>
+        </div>
+
+        <!-- Danh sách bình luận -->
+        <div id="chap-comments-list" class="space-y-4">
+            <div class="text-center py-6 text-gray-400 animate-pulse text-sm">Đang tải bình luận...</div>
+        </div>
+    </div>
+</div>
+
+<!-- Thanh điều hướng dưới -->
+<div class="container mx-auto px-4 py-4 flex justify-between items-center border-t border-gray-200 bg-white shadow-md max-w-3xl rounded-xl mb-10 chap-nav" id="nav-bottom">
+    @if (ViewBag.PrevChap != null)
+    {
+        <a href="/Truyen/DocChuong/@ViewBag.PrevChap.Id"
+           class="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-full font-bold shadow transition active:scale-95">
+            ◀ Chương @ViewBag.PrevChap.SoChap
+        </a>
+    }
+    else
+    {
+        <div></div>
+    }
+
+    <a href="/Truyen/Detail/@Model.TruyenId"
+       class="flex items-center gap-2 bg-white hover:bg-gray-100 text-gray-700 border border-gray-300 px-5 py-2.5 rounded-full font-bold shadow transition active:scale-95 text-sm">
+        📋 Mục lục
+    </a>
+
+    @if (ViewBag.NextChap != null)
+    {
+        <a href="/Truyen/DocChuong/@ViewBag.NextChap.Id"
+           class="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-full font-bold shadow transition active:scale-95">
+            Chương @ViewBag.NextChap.SoChap ▶
+        </a>
+    }
+    else
+    {
+        <div></div>
+    }
+</div>
+
+<!-- Back to top -->
+<button onclick="window.scrollTo({top:0,behavior:'smooth'})"
+        class="fixed bottom-8 right-8 bg-blue-600 hover:bg-blue-700 text-white p-3 rounded-full shadow-xl z-50 transition active:scale-95">
+    ⬆
+</button>
+
+<div id="toast-container" class="fixed top-5 right-5 z-[100] pointer-events-none space-y-2"></div>
+
+<script>
+    // Toast
+    function showToast(msg, type = 'success') {
+        const c = document.getElementById('toast-container');
+        const t = document.createElement('div');
+        t.className = `${type === 'success' ? 'bg-green-500' : 'bg-blue-600'} text-white px-5 py-3 rounded-xl shadow-xl pointer-events-auto flex items-center gap-2 text-sm font-medium`;
+        t.innerHTML = `<span>${type === 'success' ? '✅' : 'ℹ️'}</span>${msg}`;
+        c.appendChild(t);
+        setTimeout(() => t.remove(), 3000);
+    }
+
+    // Dark mode
+    function toggleDarkMode() {
+        const body = document.getElementById('body');
+        body.classList.toggle('dark-mode');
+        const isDark = body.classList.contains('dark-mode');
+        document.getElementById('dark-btn').textContent = isDark ? '☀️' : '🌙';
+        localStorage.setItem('readerDark', isDark ? '1' : '0');
+
+        const box = document.getElementById('reader-box');
+        const content = document.getElementById('reader-content');
+        if (isDark) {
+            box?.classList.add('bg-gray-900');
+            box?.classList.remove('bg-white');
+            content?.classList.add('text-gray-200');
+            content?.classList.remove('text-gray-800');
+        } else {
+            box?.classList.remove('bg-gray-900');
+            box?.classList.add('bg-white');
+            content?.classList.remove('text-gray-200');
+            content?.classList.add('text-gray-800');
+        }
+    }
+
+    // Font size
+    let fontSize = parseFloat(localStorage.getItem('readerFontSize') || '1.05');
+    function applyFontSize() {
+        const el = document.getElementById('reader-content');
+        if (el) el.style.fontSize = fontSize + 'rem';
+    }
+    function changeFontSize(delta) {
+        fontSize = Math.min(2.0, Math.max(0.75, fontSize + delta * 0.1));
+        localStorage.setItem('readerFontSize', fontSize);
+        applyFontSize();
+        showToast(`Cỡ chữ: ${Math.round(fontSize * 100)}%`, 'info');
+    }
+
+    // Navigate to chapter
+    function goToChap(chapId) {
+        if (chapId) window.location.href = '/Truyen/DocChuong/' + chapId;
+    }
+
+    // Rate chapter
+    function rateChap(type) {
+        const btn = document.getElementById('btn-' + type);
+        showToast(type === 'like' ? 'Cảm ơn bạn đã đánh giá! 😊' : 'Cảm ơn phản hồi của bạn!');
+        btn.classList.add(type === 'like' ? 'bg-green-500' : 'bg-red-400', 'text-white');
+    }
+
+    // Purchase VIP chapter
+    async function purchaseChap(id, price) {
+        if (!confirm(`Bạn có chắc muốn dùng ${price} coin để mở khóa chương này?`)) return;
+        
+        const token = localStorage.getItem('authToken');
+        if (!token) {
+            showToast('Vui lòng đăng nhập để mua chương!', 'error');
+            setTimeout(() => window.location.href = '/Auth/Login', 1500);
+            return;
+        }
+
+        try {
+            const res = await fetch(`/api/wallet/purchase-chapter/${id}`, {
+                method: 'POST',
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            const data = await res.json();
+
+            if (res.ok) {
+                showToast(data.message);
+                // Reload to see content
+                setTimeout(() => location.reload(), 1000);
+            } else {
+                showToast(data.message || 'Giao dịch thất bại', 'error');
+            }
+        } catch (e) {
+            showToast('Lỗi kết nối máy chủ', 'error');
+        }
+    }
+
+    // Lưu lịch sử đọc vào localStorage và Server
+    async function saveHistory() {
+        // Lưu vào localStorage (hiển thị nhanh)
+        let history = JSON.parse(localStorage.getItem('readHistory') || '[]');
+        const entry = {
+            truyenId: @Model.TruyenId,
+            ten: '@Html.Raw(Model.Truyen?.Ten?.Replace("'", "\\'"))',
+            chapId: @Model.Id,
+            chapSo: @Model.SoChap,
+            time: Date.now()
+        };
+        history = history.filter(h => h.truyenId !== entry.truyenId);
+        history.unshift(entry);
+        localStorage.setItem('readHistory', JSON.stringify(history.slice(0, 50)));
+
+        // Lưu vào Server (Database)
+        const token = localStorage.getItem('authToken');
+        if (token) {
+            try {
+                const response = await fetch('/api/history', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({
+                        truyenId: @Model.TruyenId,
+                        chapId: @Model.Id
+                    })
+                });
+
+                if (response.ok) {
+                    if (window.resetHistoryPreview) window.resetHistoryPreview();
+                }
+
+                if (!response.ok && response.status === 401) {
+                    console.log('Token expired or invalid, skipping server save');
+                }
+            } catch (error) {
+                console.log('Error saving to server:', error);
+            }
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        applyFontSize();
+        saveHistory();
+        if (localStorage.getItem('readerDark') === '1') toggleDarkMode();
+
+        // Scroll progress bar
+        const bar = document.createElement('div');
+        bar.style.cssText = 'position:fixed;top:0;left:0;width:0%;height:3px;background:linear-gradient(90deg,#3b82f6,#facc15);z-index:9999;transition:width 0.1s';
+        document.body.appendChild(bar);
+        window.addEventListener('scroll', () => {
+            const pct = (window.scrollY / (document.body.scrollHeight - window.innerHeight)) * 100;
+            bar.style.width = pct + '%';
+        });
+
+        // Load chapter comments
+        loadChapComments();
+        if (localStorage.getItem('authToken')) {
+            document.getElementById('chap-comment-login-msg').classList.add('hidden');
+        } else {
+            document.getElementById('chap-comment-login-msg').classList.remove('hidden');
+        }
+    });
+
+    // ===== CHAPTER COMMENTS =====
+    let replyingToId = null;
+
+    async function loadChapComments() {
+        const truyenId = @Model.TruyenId;
+        const chapId = @Model.Id;
+        try {
+            const res = await fetch(`/api/comments?truyenId=${truyenId}&chapId=${chapId}`);
+            const comments = await res.json();
+            renderChapComments(comments);
+        } catch(e) {
+            document.getElementById('chap-comments-list').innerHTML = '<p class="text-sm text-gray-400 text-center py-4">Không thể tải bình luận</p>';
+        }
+    }
+
+    function renderChapComments(comments) {
+        const countSpan = document.getElementById('chap-comment-count');
+        const count = comments.reduce((acc, c) => acc + 1 + (c.replies?.length || 0), 0);
+        countSpan.textContent = `(${count})`;
+
+        const el = document.getElementById('chap-comments-list');
+        if (!comments.length) {
+            el.innerHTML = '<p class="text-sm text-gray-400 text-center py-6">Chưa có bình luận nào về chương này. Hãy là người đầu tiên!</p>';
+            return;
+        }
+        el.innerHTML = comments.map(c => renderChapComment(c, false)).join('');
+    }
+
+    function renderChapComment(c, isReply) {
+        const truyenId = @Model.TruyenId;
+        const chapId = @Model.Id;
+        const replies = (c.replies || []).map(r => renderChapComment(r, true)).join('');
+        return `
+        <div id="cmt-${c.id}" class="${isReply ? 'ml-10 border-l-2 border-blue-100 pl-4' : ''} group">
+            <div class="flex gap-3 items-start">
+                <div class="w-8 h-8 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white font-bold text-xs flex-shrink-0 mt-0.5">
+                    ${(c.userName || 'A').charAt(0).toUpperCase()}
+                </div>
+                <div class="flex-1 bg-gray-50 rounded-xl px-4 py-3">
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                        <span class="font-semibold text-sm text-gray-800">${c.userName || 'Ẩn danh'}</span>
+                        <span class="text-xs text-gray-400">${new Date(c.taoLuc).toLocaleString('vi-VN')}</span>
+                    </div>
+                    <p class="text-sm text-gray-700 leading-relaxed">${escapeHtml(c.content)}</p>
+                    <div class="flex gap-3 mt-2">
+                        ${!isReply ? `<button onclick="startChapReply(${c.id}, '${escapeHtml(c.userName || '')}')" class="text-xs text-blue-500 hover:text-blue-700 font-medium">↩ Trả lời</button>` : ''}
+                        <button onclick="deleteChapComment(${c.id})" class="text-xs text-red-400 hover:text-red-600 font-medium hidden group-hover:inline">🗑 Xóa</button>
+                    </div>
+                    ${c.id === replyingToId ? `
+                    <div class="mt-3" id="reply-form-${c.id}">
+                        <textarea id="reply-content-${c.id}" rows="2" placeholder="Trả lời ${escapeHtml(c.userName || '')}..."
+                                  class="w-full border border-blue-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 resize-none"></textarea>
+                        <div class="flex gap-2 mt-1 justify-end">
+                            <button onclick="cancelChapReply()" class="text-xs text-gray-500 hover:text-gray-700 px-3 py-1 border rounded-lg">Hủy</button>
+                            <button onclick="postChapComment(${c.id})" class="text-xs bg-blue-600 hover:bg-blue-700 text-white font-bold px-3 py-1 rounded-lg">Gửi</button>
+                        </div>
+                    </div>` : ''}
+                </div>
+            </div>
+            ${replies ? `<div class="mt-3 space-y-3">${replies}</div>` : ''}
+        </div>`;
+    }
+
+    function escapeHtml(str) {
+        return (str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    function startChapReply(commentId, userName) {
+        replyingToId = commentId;
+        loadChapComments();
+        setTimeout(() => {
+            const el = document.getElementById(`reply-content-${commentId}`);
+            if (el) el.focus();
+        }, 100);
+    }
+
+    function cancelChapReply() {
+        replyingToId = null;
+        loadChapComments();
+    }
+
+    async function postChapComment(parentId) {
+        const token = localStorage.getItem('authToken');
+        if (!token) { showToast('Vui lòng đăng nhập để bình luận', 'error'); window.location.href = '/Auth/Login'; return; }
+        const truyenId = @Model.TruyenId;
+        const chapId = @Model.Id;
+        const contentEl = parentId
+            ? document.getElementById(`reply-content-${parentId}`)
+            : document.getElementById('chap-comment-content');
+        const content = contentEl?.value?.trim();
+        if (!content) { showToast('Vui lòng nhập nội dung bình luận', 'error'); return; }
+
+        try {
+            const res = await fetch('/api/comments', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                body: JSON.stringify({ truyenId, chapId, content, parentCommentId: parentId || null })
+            });
+            if (res.ok) {
+                if (contentEl) contentEl.value = '';
+                replyingToId = null;
+                showToast('Đã đăng bình luận!', 'success');
+                loadChapComments();
+            } else {
+                const err = await res.json();
+                showToast(err.message || 'Lỗi đăng bình luận', 'error');
+            }
+        } catch(e) { showToast('Lỗi kết nối', 'error'); }
+    }
+
+    async function deleteChapComment(id) {
+        if (!confirm('Xóa bình luận này?')) return;
+        const token = localStorage.getItem('authToken');
+        try {
+            const res = await fetch(`/api/comments/${id}`, {
+                method: 'DELETE',
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            if (res.ok) { showToast('Đã xóa bình luận', 'success'); loadChapComments(); }
+            else { showToast('Không thể xóa bình luận', 'error'); }
+        } catch(e) { showToast('Lỗi kết nối', 'error'); }
+    }
+    // --- Scroll Behavior for Header ---
+    const readingHeader = document.getElementById('reading-header');
+    const mainHeader = document.querySelector('header.sticky');
+    
+    if (readingHeader) {
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 100) {
+                readingHeader.style.top = '0';
+                readingHeader.style.zIndex = '100';
+                if (mainHeader) mainHeader.style.opacity = '0'; // Hide main header to be clean
+            } else {
+                readingHeader.style.top = '56px';
+                readingHeader.style.zIndex = '40';
+                if (mainHeader) mainHeader.style.opacity = '1';
+            }
+        });
+    }
+</script>

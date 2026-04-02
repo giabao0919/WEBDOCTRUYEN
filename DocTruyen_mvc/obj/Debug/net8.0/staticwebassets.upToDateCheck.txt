@@ -1,0 +1,231 @@
+wwwroot\css\style.css
+wwwroot\favicon.ico
+wwwroot\images\avatar_truyen\ai_chua_te\ai_chua_te.png
+wwwroot\images\avatar_truyen\ai_phung_a_canh_nhan\ai_phung_a_canh_nhan.png
+wwwroot\images\avatar_truyen\au_la_ai_luc\au_la_ai_luc.png
+wwwroot\images\avatar_truyen\au_pha_thuong_khung\au_pha_thuong_khung.png
+wwwroot\images\avatar_truyen\ban_long\ban_long.png
+wwwroot\images\avatar_truyen\cau_ma\cau_ma.png
+wwwroot\images\avatar_truyen\e_ba\e_ba.png
+wwwroot\images\avatar_truyen\gia_thien\gia_thien.png
+wwwroot\images\avatar_truyen\he_thong_mat_the\he_thong_mat_the.jpg
+wwwroot\images\avatar_truyen\huyen_gioi_chi_mon\huyen_gioi_chi_mon.png
+wwwroot\images\avatar_truyen\inh_cap_khi_van\inh_cap_khi_van.png
+wwwroot\images\avatar_truyen\kiem_ao_oc_ton\kiem_ao_oc_ton.png
+wwwroot\images\avatar_truyen\kiem_ca_giang_ho\kiem_ca_giang_ho.png
+wwwroot\images\avatar_truyen\linh_chu\linh_chu.png
+wwwroot\images\avatar_truyen\linh_vu_thien_ha\linh_vu_thien_ha.png
+wwwroot\images\avatar_truyen\ma_ao_to_su\ma_ao_to_su.png
+wwwroot\images\avatar_truyen\mang_hoang_ky\mang_hoang_ky.png
+wwwroot\images\avatar_truyen\nhat_niem_vinh_hang\nhat_niem_vinh_hang.png
+wwwroot\images\avatar_truyen\o_thi_chi_toi_cuong_tien_vuong\o_thi_chi_toi_cuong_tien_vuong.png
+wwwroot\images\avatar_truyen\oc_bo_thien_ha\oc_bo_thien_ha.jpg
+wwwroot\images\avatar_truyen\oc_co_cau_bai\oc_co_cau_bai.png
+wwwroot\images\avatar_truyen\pham_nhan_tu_tien\pham_nhan_tu_tien.png
+wwwroot\images\avatar_truyen\quy_bi_chi_chu\quy_bi_chi_chu.png
+wwwroot\images\avatar_truyen\sieu_cap_bao_ve\sieu_cap_bao_ve.png
+wwwroot\images\avatar_truyen\than_an_vuong_toa\than_an_vuong_toa.png
+wwwroot\images\avatar_truyen\than_khong_thien_ha\than_khong_thien_ha.png
+wwwroot\images\avatar_truyen\than_kiem_xuat_the\than_kiem_xuat_the.png
+wwwroot\images\avatar_truyen\thanh_pho_chet\thanh_pho_chet.jpg
+wwwroot\images\avatar_truyen\thanh_vuong\thanh_vuong.png
+wwwroot\images\avatar_truyen\the_gioi_hoan_my\the_gioi_hoan_my.png
+wwwroot\images\avatar_truyen\thon_phe_tinh_khong\thon_phe_tinh_khong.png
+wwwroot\images\avatar_truyen\tien_nghich\tien_nghich.png
+wwwroot\images\avatar_truyen\tinh_than_bien\tinh_than_bien.png
+wwwroot\images\avatar_truyen\toan_chuc_cao_thu\toan_chuc_cao_thu.png
+wwwroot\images\avatar_truyen\toan_chuc_phap_su\toan_chuc_phap_su.png
+wwwroot\images\avatar_truyen\toi_cuong_he_thong\toi_cuong_he_thong.png
+wwwroot\images\avatar_truyen\trach_nhat_phi_thang\trach_nhat_phi_thang.png
+wwwroot\images\avatar_truyen\tru_tien\tru_tien.png
+wwwroot\images\avatar_truyen\trung_sinh_chi_tac_hanh_thien_ha\trung_sinh_chi_tac_hanh_thien_ha.png
+wwwroot\images\avatar_truyen\tuyet_the_uong_mon\tuyet_the_uong_mon.png
+wwwroot\images\avatar_truyen\tuyet_ung_linh_chu\tuyet_ung_linh_chu.png
+wwwroot\images\avatar_truyen\van_co_e_nhat_te\van_co_e_nhat_te.png
+wwwroot\images\avatar_truyen\vinh_sinh\vinh_sinh.png
+wwwroot\images\avatar_truyen\vo_thuong_sat_than\vo_thuong_sat_than.png
+wwwroot\images\avatar_truyen\vu_luyen_ien_phong\vu_luyen_ien_phong.png
+wwwroot\images\avatar_truyen\vu_ong_can_khon\vu_ong_can_khon.png
+wwwroot\images\avatar_truyen\vuong_gia_quy_lai\vuong_gia_quy_lai.png
+wwwroot\images\avatar_truyen\vuong_phi_buong_binh\vuong_phi_buong_binh.png
+wwwroot\images\avatar_truyen\y_thu_che_thien\y_thu_che_thien.png
+wwwroot\images\avatar_truyen\yeu_than_ky\yeu_than_ky.png
+wwwroot\images\chuong\Tru Tiên\chuong 1\1.jpg
+wwwroot\images\chuong\Tru Tiên\chuong 1\2.jpg
+wwwroot\images\chuong\Tru Tiên\chuong 1\3.jpg
+wwwroot\images\chuong\Vũ Luyện Điên Phong\chuong 1\1.jpg
+wwwroot\images\chuong\Vũ Luyện Điên Phong\chuong 1\10.jpg
+wwwroot\images\chuong\Vũ Luyện Điên Phong\chuong 1\11.jpg
+wwwroot\images\chuong\Vũ Luyện Điên Phong\chuong 1\12.jpg
+wwwroot\images\chuong\Vũ Luyện Điên Phong\chuong 1\13.jpg
+wwwroot\images\chuong\Vũ Luyện Điên Phong\chuong 1\14.jpg
+wwwroot\images\chuong\Vũ Luyện Điên Phong\chuong 1\15.jpg
+wwwroot\images\chuong\Vũ Luyện Điên Phong\chuong 1\16.jpg
+wwwroot\images\chuong\Vũ Luyện Điên Phong\chuong 1\17.jpg
+wwwroot\images\chuong\Vũ Luyện Điên Phong\chuong 1\2.jpg
+wwwroot\images\chuong\Vũ Luyện Điên Phong\chuong 1\3.jpg
+wwwroot\images\chuong\Vũ Luyện Điên Phong\chuong 1\4.jpg
+wwwroot\images\chuong\Vũ Luyện Điên Phong\chuong 1\5.jpg
+wwwroot\images\chuong\Vũ Luyện Điên Phong\chuong 1\6.jpg
+wwwroot\images\chuong\Vũ Luyện Điên Phong\chuong 1\7.jpg
+wwwroot\images\chuong\Vũ Luyện Điên Phong\chuong 1\8.jpg
+wwwroot\images\chuong\Vũ Luyện Điên Phong\chuong 1\9.jpg
+wwwroot\images\chuong\Vũ Luyện Điên Phong\chuong 2\1.jpg
+wwwroot\images\chuong\Vũ Luyện Điên Phong\chuong 2\10.jpg
+wwwroot\images\chuong\Vũ Luyện Điên Phong\chuong 2\2.jpg
+wwwroot\images\chuong\Vũ Luyện Điên Phong\chuong 2\3.jpg
+wwwroot\images\chuong\Vũ Luyện Điên Phong\chuong 2\4.jpg
+wwwroot\images\chuong\Vũ Luyện Điên Phong\chuong 2\5.jpg
+wwwroot\images\chuong\Vũ Luyện Điên Phong\chuong 2\6.jpg
+wwwroot\images\chuong\Vũ Luyện Điên Phong\chuong 2\7.jpg
+wwwroot\images\chuong\Vũ Luyện Điên Phong\chuong 2\8.jpg
+wwwroot\images\chuong\Vũ Luyện Điên Phong\chuong 2\9.jpg
+wwwroot\images\chuong\Vũ Luyện Điên Phong\chuong 3\1.jpg
+wwwroot\images\chuong\Vũ Luyện Điên Phong\chuong 3\2.jpg
+wwwroot\images\chuong\Vũ Luyện Điên Phong\chuong 3\3.jpg
+wwwroot\images\chuong\Vũ Luyện Điên Phong\chuong 3\4.jpg
+wwwroot\images\chuong\Vũ Luyện Điên Phong\chuong 3\5.jpg
+wwwroot\images\chuong\Vũ Luyện Điên Phong\chuong 3\6.jpg
+wwwroot\images\chuong\Vũ Luyện Điên Phong\chuong 3\7.jpg
+wwwroot\images\chuong\Vũ Luyện Điên Phong\chuong 3\8.jpg
+wwwroot\images\chuong\Vũ Luyện Điên Phong\chuong 3\9.jpg
+wwwroot\images\chuong\Vũ Luyện Điên Phong\chuong 4\1.jpg
+wwwroot\images\chuong\Vũ Luyện Điên Phong\chuong 4\10.jpg
+wwwroot\images\chuong\Vũ Luyện Điên Phong\chuong 4\2.jpg
+wwwroot\images\chuong\Vũ Luyện Điên Phong\chuong 4\3.jpg
+wwwroot\images\chuong\Vũ Luyện Điên Phong\chuong 4\4.jpg
+wwwroot\images\chuong\Vũ Luyện Điên Phong\chuong 4\5.jpg
+wwwroot\images\chuong\Vũ Luyện Điên Phong\chuong 4\6.jpg
+wwwroot\images\chuong\Vũ Luyện Điên Phong\chuong 4\7.jpg
+wwwroot\images\chuong\Vũ Luyện Điên Phong\chuong 4\8.jpg
+wwwroot\images\chuong\Vũ Luyện Điên Phong\chuong 4\9.jpg
+wwwroot\images\chuong\Vũ Luyện Điên Phong\chuong 5\1.jpg
+wwwroot\images\chuong\Vũ Luyện Điên Phong\chuong 5\10.jpg
+wwwroot\images\chuong\Vũ Luyện Điên Phong\chuong 5\2.jpg
+wwwroot\images\chuong\Vũ Luyện Điên Phong\chuong 5\3.jpg
+wwwroot\images\chuong\Vũ Luyện Điên Phong\chuong 5\4.jpg
+wwwroot\images\chuong\Vũ Luyện Điên Phong\chuong 5\5.jpg
+wwwroot\images\chuong\Vũ Luyện Điên Phong\chuong 5\6.jpg
+wwwroot\images\chuong\Vũ Luyện Điên Phong\chuong 5\7.jpg
+wwwroot\images\chuong\Vũ Luyện Điên Phong\chuong 5\8.jpg
+wwwroot\images\chuong\Vũ Luyện Điên Phong\chuong 5\9.jpg
+wwwroot\images\chuong\Vũ Luyện Điên Phong\chuong 6\1.jpg
+wwwroot\images\chuong\Vũ Luyện Điên Phong\chuong 6\2.jpg
+wwwroot\images\chuong\Vũ Luyện Điên Phong\chuong 6\3.jpg
+wwwroot\images\chuong\Vũ Luyện Điên Phong\chuong 6\4.jpg
+wwwroot\images\chuong\Vũ Luyện Điên Phong\chuong 6\5.jpg
+wwwroot\images\chuong\Vũ Luyện Điên Phong\chuong 6\6.jpg
+wwwroot\images\chuong\Vũ Luyện Điên Phong\chuong 6\7.jpg
+wwwroot\images\chuong\Vũ Luyện Điên Phong\chuong 6\8.jpg
+wwwroot\images\chuong\Vũ Luyện Điên Phong\chuong 7\1.jpg
+wwwroot\js\script.js
+wwwroot\lib\bootstrap\dist\css\bootstrap.css
+wwwroot\lib\bootstrap\dist\css\bootstrap.css.map
+wwwroot\lib\bootstrap\dist\css\bootstrap.min.css
+wwwroot\lib\bootstrap\dist\css\bootstrap.min.css.map
+wwwroot\lib\bootstrap\dist\css\bootstrap.rtl.css
+wwwroot\lib\bootstrap\dist\css\bootstrap.rtl.css.map
+wwwroot\lib\bootstrap\dist\css\bootstrap.rtl.min.css
+wwwroot\lib\bootstrap\dist\css\bootstrap.rtl.min.css.map
+wwwroot\lib\bootstrap\dist\css\bootstrap-grid.css
+wwwroot\lib\bootstrap\dist\css\bootstrap-grid.css.map
+wwwroot\lib\bootstrap\dist\css\bootstrap-grid.min.css
+wwwroot\lib\bootstrap\dist\css\bootstrap-grid.min.css.map
+wwwroot\lib\bootstrap\dist\css\bootstrap-grid.rtl.css
+wwwroot\lib\bootstrap\dist\css\bootstrap-grid.rtl.css.map
+wwwroot\lib\bootstrap\dist\css\bootstrap-grid.rtl.min.css
+wwwroot\lib\bootstrap\dist\css\bootstrap-grid.rtl.min.css.map
+wwwroot\lib\bootstrap\dist\css\bootstrap-reboot.css
+wwwroot\lib\bootstrap\dist\css\bootstrap-reboot.css.map
+wwwroot\lib\bootstrap\dist\css\bootstrap-reboot.min.css
+wwwroot\lib\bootstrap\dist\css\bootstrap-reboot.min.css.map
+wwwroot\lib\bootstrap\dist\css\bootstrap-reboot.rtl.css
+wwwroot\lib\bootstrap\dist\css\bootstrap-reboot.rtl.css.map
+wwwroot\lib\bootstrap\dist\css\bootstrap-reboot.rtl.min.css
+wwwroot\lib\bootstrap\dist\css\bootstrap-reboot.rtl.min.css.map
+wwwroot\lib\bootstrap\dist\css\bootstrap-utilities.css
+wwwroot\lib\bootstrap\dist\css\bootstrap-utilities.css.map
+wwwroot\lib\bootstrap\dist\css\bootstrap-utilities.min.css
+wwwroot\lib\bootstrap\dist\css\bootstrap-utilities.min.css.map
+wwwroot\lib\bootstrap\dist\css\bootstrap-utilities.rtl.css
+wwwroot\lib\bootstrap\dist\css\bootstrap-utilities.rtl.css.map
+wwwroot\lib\bootstrap\dist\css\bootstrap-utilities.rtl.min.css
+wwwroot\lib\bootstrap\dist\css\bootstrap-utilities.rtl.min.css.map
+wwwroot\lib\bootstrap\dist\js\bootstrap.bundle.js
+wwwroot\lib\bootstrap\dist\js\bootstrap.bundle.js.map
+wwwroot\lib\bootstrap\dist\js\bootstrap.bundle.min.js
+wwwroot\lib\bootstrap\dist\js\bootstrap.bundle.min.js.map
+wwwroot\lib\bootstrap\dist\js\bootstrap.esm.js
+wwwroot\lib\bootstrap\dist\js\bootstrap.esm.js.map
+wwwroot\lib\bootstrap\dist\js\bootstrap.esm.min.js
+wwwroot\lib\bootstrap\dist\js\bootstrap.esm.min.js.map
+wwwroot\lib\bootstrap\dist\js\bootstrap.js
+wwwroot\lib\bootstrap\dist\js\bootstrap.js.map
+wwwroot\lib\bootstrap\dist\js\bootstrap.min.js
+wwwroot\lib\bootstrap\dist\js\bootstrap.min.js.map
+wwwroot\lib\bootstrap\LICENSE
+wwwroot\lib\jquery\dist\jquery.js
+wwwroot\lib\jquery\dist\jquery.min.js
+wwwroot\lib\jquery\dist\jquery.min.map
+wwwroot\lib\jquery\LICENSE.txt
+wwwroot\lib\jquery-validation\dist\additional-methods.js
+wwwroot\lib\jquery-validation\dist\additional-methods.min.js
+wwwroot\lib\jquery-validation\dist\jquery.validate.js
+wwwroot\lib\jquery-validation\dist\jquery.validate.min.js
+wwwroot\lib\jquery-validation\LICENSE.md
+wwwroot\lib\jquery-validation-unobtrusive\jquery.validate.unobtrusive.js
+wwwroot\lib\jquery-validation-unobtrusive\jquery.validate.unobtrusive.min.js
+wwwroot\lib\jquery-validation-unobtrusive\LICENSE.txt
+wwwroot\uploads\covers\5d98c141-c30e-4251-9692-4b560511e758.jpg
+wwwroot\uploads\covers\5f5b231c-6b31-457d-aa7e-3ce57fc7b348.jpg
+wwwroot\uploads\covers\b2a02cf7-c075-402a-9f22-fd61d2e58c22.jpg
+wwwroot\uploads\covers\Bàn Long\Bàn Long.png
+wwwroot\uploads\covers\ca6b1a3f-7529-4678-94b9-63367019c39f.png
+wwwroot\uploads\covers\Cầu Ma\Cầu Ma.png
+wwwroot\uploads\covers\d07bdfb7-99ee-4322-995a-36caec4621db.png
+wwwroot\uploads\covers\Đại Chúa Tể\Đại Chúa Tể.png
+wwwroot\uploads\covers\Đại Phụng Đả Canh Nhân\Đại Phụng Đả Canh Nhân.png
+wwwroot\uploads\covers\Đấu La Đại Lục\Đấu La Đại Lục.png
+wwwroot\uploads\covers\Đấu Phá Thương Khung\Đấu Phá Thương Khung.png
+wwwroot\uploads\covers\Đế Bá\Đế Bá.png
+wwwroot\uploads\covers\dee07217-fedf-4aa5-a60e-bcdb9b0333cc.jpg
+wwwroot\uploads\covers\Đỉnh Cấp Khí Vận\Đỉnh Cấp Khí Vận.png
+wwwroot\uploads\covers\Đô Thị Chi Tối Cường Tiên Vương\Đô Thị Chi Tối Cường Tiên Vương.png
+wwwroot\uploads\covers\Độc Cô Cầu Bại\Độc Cô Cầu Bại.png
+wwwroot\uploads\covers\Già Thiên\Già Thiên.png
+wwwroot\uploads\covers\Huyền Giới Chi Môn\Huyền Giới Chi Môn.png
+wwwroot\uploads\covers\Kiếm Ca Giang Hồ\Kiếm Ca Giang Hồ.png
+wwwroot\uploads\covers\Kiếm Đạo Độc Tôn\Kiếm Đạo Độc Tôn.png
+wwwroot\uploads\covers\Linh Chu\Linh Chu.png
+wwwroot\uploads\covers\Linh Vũ Thiên Hạ\Linh Vũ Thiên Hạ.png
+wwwroot\uploads\covers\Ma Đạo Tổ Sư\Ma Đạo Tổ Sư.png
+wwwroot\uploads\covers\Mãng Hoang Kỷ\Mãng Hoang Kỷ.png
+wwwroot\uploads\covers\Nhất Niệm Vĩnh Hằng\Nhất Niệm Vĩnh Hằng.png
+wwwroot\uploads\covers\Phàm Nhân Tu Tiên\Phàm Nhân Tu Tiên.png
+wwwroot\uploads\covers\Quỷ Bí Chi Chủ\Quỷ Bí Chi Chủ.png
+wwwroot\uploads\covers\Siêu Cấp Bảo Vệ\Siêu Cấp Bảo Vệ.png
+wwwroot\uploads\covers\Thần Ấn Vương Tọa\Thần Ấn Vương Tọa.png
+wwwroot\uploads\covers\Thần Khống Thiên Hạ\Thần Khống Thiên Hạ.png
+wwwroot\uploads\covers\Thần Kiếm Xuất Thế\Thần Kiếm Xuất Thế.png
+wwwroot\uploads\covers\Thánh Vương\Thánh Vương.png
+wwwroot\uploads\covers\Thế Giới Hoàn Mỹ\Thế Giới Hoàn Mỹ.png
+wwwroot\uploads\covers\Thôn Phệ Tinh Không\Thôn Phệ Tinh Không.png
+wwwroot\uploads\covers\Tiên Nghịch\Tiên Nghịch.png
+wwwroot\uploads\covers\Tinh Thần Biến\Tinh Thần Biến.png
+wwwroot\uploads\covers\Toàn Chức Cao Thủ\Toàn Chức Cao Thủ.png
+wwwroot\uploads\covers\Toàn Chức Pháp Sư\Toàn Chức Pháp Sư.png
+wwwroot\uploads\covers\Tối Cường Hệ Thống\Tối Cường Hệ Thống.png
+wwwroot\uploads\covers\Trạch Nhật Phi Thăng\Trạch Nhật Phi Thăng.png
+wwwroot\uploads\covers\Tru Tiên\Tru Tiên.png
+wwwroot\uploads\covers\Trùng Sinh Chi Tặc Hành Thiên Hạ\Trùng Sinh Chi Tặc Hành Thiên Hạ.png
+wwwroot\uploads\covers\Tuyệt Thế Đường Môn\Tuyệt Thế Đường Môn.png
+wwwroot\uploads\covers\Tuyết Ưng Lĩnh Chủ\Tuyết Ưng Lĩnh Chủ.png
+wwwroot\uploads\covers\Vạn Cổ Đệ Nhất Tế\Vạn Cổ Đệ Nhất Tế.png
+wwwroot\uploads\covers\Vĩnh Sinh\Vĩnh Sinh.png
+wwwroot\uploads\covers\Vô Thượng Sát Thần\Vô Thượng Sát Thần.png
+wwwroot\uploads\covers\Vũ Động Càn Khôn\Vũ Động Càn Khôn.png
+wwwroot\uploads\covers\Vũ Luyện Điên Phong\Vũ Luyện Điên Phong.png
+wwwroot\uploads\covers\Vương Giả Quy Lai\Vương Giả Quy Lai.png
+wwwroot\uploads\covers\Vương Phi Bướng Bỉnh\Vương Phi Bướng Bỉnh.png
+wwwroot\uploads\covers\Y Thủ Che Thiên\Y Thủ Che Thiên.png
+wwwroot\uploads\covers\Yêu Thần Ký\Yêu Thần Ký.png

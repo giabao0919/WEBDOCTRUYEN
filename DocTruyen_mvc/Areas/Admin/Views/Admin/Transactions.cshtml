@@ -1,0 +1,251 @@
+@{
+    ViewData["Title"] = "Quản lý Nạp Coin";
+}
+
+<div class="mb-6 flex justify-between items-center">
+    <h2 class="text-2xl font-bold border-l-4 border-indigo-500 pl-3">Quản lý Nạp Coin / Giao Dịch</h2>
+    <button onclick="openTopupModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg shadow-sm font-medium transition flex items-center">
+        <svg class="w-5 h-5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path></svg>
+        Nạp thủ công
+    </button>
+</div>
+
+<!-- Filters -->
+<div class="bg-white p-4 rounded-lg shadow-sm border border-gray-100 mb-6 flex flex-col md:flex-row gap-4 items-center">
+    <div class="relative flex-1 w-full md:max-w-md">
+        <input type="text" id="searchKeyword" placeholder="Tìm tên tải khoản (username)..." 
+               class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-indigo-500 outline-none transition shadow-sm">
+    </div>
+    <div class="flex items-center gap-2">
+        <select id="statusFilter" class="border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-indigo-500 outline-none transition shadow-sm bg-white" onchange="loadData(1)">
+            <option value="">-- Tất cả trạng thái --</option>
+            <option value="0">Chờ duyệt</option>
+            <option value="1">Thành công</option>
+            <option value="2">Thất bại/Từ chối</option>
+        </select>
+        <button onclick="loadData(1)" class="bg-gray-800 text-white px-6 py-2 rounded-lg text-sm font-medium hover:bg-gray-700 transition shadow-md">Lặp</button>
+    </div>
+</div>
+
+<!-- Table -->
+<div class="bg-white rounded-lg shadow-sm border border-gray-100 overflow-hidden">
+    <table class="w-full text-left border-collapse">
+        <thead>
+            <tr class="bg-gray-50 border-b border-gray-200 text-gray-500 text-sm uppercase tracking-wider">
+                <th class="p-4 font-medium w-16">ID</th>
+                <th class="p-4 font-medium">Người Dùng</th>
+                <th class="p-4 font-medium font-bold text-indigo-600">Số Coin Mua</th>
+                <th class="p-4 font-medium">Phương Thức</th>
+                <th class="p-4 font-medium">Ngày Tạo</th>
+                <th class="p-4 font-medium text-center">Trạng Thái</th>
+                <th class="p-4 font-medium text-right">Thao Tác</th>
+            </tr>
+        </thead>
+        <tbody id="tableBody" class="divide-y divide-gray-100">
+            <tr><td colspan="7" class="p-8 text-center text-gray-400">Đang tải dữ liệu...</td></tr>
+        </tbody>
+    </table>
+    
+    <div class="p-4 border-t border-gray-100 flex justify-between items-center bg-gray-50">
+        <span class="text-sm text-gray-500" id="pageInfo">Hiển thị 0 - 0 của 0</span>
+        <div class="flex space-x-1" id="pagination"></div>
+    </div>
+</div>
+
+<!-- Topup Modal -->
+<div id="topupModal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center">
+    <div class="bg-white w-full max-w-sm rounded-xl shadow-2xl overflow-hidden flex flex-col">
+        <div class="p-4 border-b border-gray-100 flex justify-between items-center bg-indigo-50">
+            <h3 class="font-bold text-lg text-indigo-800">Nạp Coin Thủ Công</h3>
+            <button onclick="closeTopupModal()" class="text-gray-400 hover:text-red-500">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+        </div>
+        <div class="p-6 overflow-y-auto">
+            <form id="topupForm" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">User ID *</label>
+                    <input type="number" id="tu_userId" required min="1" class="w-full border border-gray-300 rounded-lg px-3 py-2 outline-none focus:border-indigo-500">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Số Coin Mới *</label>
+                    <input type="number" id="tu_amount" required min="1" class="w-full border border-gray-300 rounded-lg px-3 py-2 outline-none focus:border-indigo-500" placeholder="Ví dụ: 50000">
+                </div>
+            </form>
+        </div>
+        <div class="p-4 border-t border-gray-100 bg-gray-50 flex justify-end space-x-2">
+            <button onclick="closeTopupModal()" class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition font-medium">Hủy</button>
+            <button onclick="submitTopup()" class="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition font-medium">Nạp Trực Tiếp</button>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    let currentPage = 1;
+
+    async function loadData(page) {
+        currentPage = page;
+        const q = document.getElementById('searchKeyword').value || '';
+        const status = document.getElementById('statusFilter').value;
+        const url = `/api/transactions/admin?page=${page}&pageSize=10&q=${encodeURIComponent(q)}${status ? '&status=' + status : ''}`;
+
+        try {
+            const res = await apiFetch(url);
+            if (!res.ok) {
+                const text = await res.text();
+                showToast(`HTTP ${res.status}: ${text.substring(0, 50)}`, 'error');
+                return;
+            }
+            const data = await res.json();
+            renderTable(data);
+        } catch(e) {
+            showToast('Ngoại lệ: ' + e.message, 'error');
+        }
+    }
+
+    function renderTable(data) {
+        const tbody = document.getElementById('tableBody');
+        
+        let items = data.data || data.Data || [];
+        let totalItems = data.totalItems || data.TotalItems || 0;
+        let page = data.page || data.Page || 1;
+        let pageSize = data.pageSize || data.PageSize || 10;
+
+        if(!items || !items.length) {
+            tbody.innerHTML = `<tr><td colspan="7" class="p-8 text-center text-gray-400">Không tìm thấy giao dịch nào</td></tr>`;
+            document.getElementById('pagination').innerHTML = '';
+            document.getElementById('pageInfo').innerText = 'Hiển thị 0 giao dịch';
+            return;
+        }
+
+        tbody.innerHTML = items.map(t => {
+            const trangThai = typeof t.trangThai !== 'undefined' ? t.trangThai : t.TrangThai;
+            let statusBadge = '';
+            if (trangThai === 0) statusBadge = '<span class="px-2 py-1 rounded-full text-xs font-semibold bg-yellow-100 text-yellow-700">Chờ duyệt</span>';
+            else if (trangThai === 1) statusBadge = '<span class="px-2 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-700">Thành công</span>';
+            else statusBadge = '<span class="px-2 py-1 rounded-full text-xs font-semibold bg-red-100 text-red-700">Thất bại</span>';
+
+            const id = t.id || t.Id;
+            let actionBtns = '';
+            if (trangThai === 0) {
+                actionBtns = `
+                    <button onclick="approveTx(${id})" class="text-green-600 bg-green-50 hover:bg-green-100 px-3 py-1.5 rounded-lg transition font-medium text-sm mr-2 shadow-sm">Duyệt</button>
+                    <button onclick="rejectTx(${id})" class="text-red-600 bg-red-50 hover:bg-red-100 px-3 py-1.5 rounded-lg transition font-medium text-sm shadow-sm">Từ chối</button>
+                `;
+            } else {
+                actionBtns = `<span class="text-gray-400 text-sm italic">Đã xử lý</span>`;
+            }
+
+            const methodLabels = {
+                'RECHARGE': '<span class="text-gray-600 font-medium text-xs bg-gray-100 px-2 py-1 rounded">Thủ công</span>',
+                'RECHARGE_MOMO': '<span class="text-pink-600 font-medium text-xs bg-pink-50 border border-pink-100 px-2 py-1 rounded flex items-center inline-flex gap-1"><img src="https://developers.momo.vn/v3/assets/images/icon-52bd5808cecdb1970e1aeec3c31a3ee1.png" class="w-3 h-3 rounded-sm"> Momo</span>',
+                'RECHARGE_VNPAY': '<span class="text-blue-700 font-medium text-xs bg-blue-50 border border-blue-100 px-2 py-1 rounded">VNPay</span>',
+                'RECHARGE_BANK': '<span class="text-green-600 font-medium text-xs bg-green-50 border border-green-100 px-2 py-1 rounded">Chuyển khoản</span>'
+            };
+            const loaiGd = t.loaiGD || t.LoaiGD || 'RECHARGE';
+            const phuongThuc = methodLabels[loaiGd] || `<span class="text-gray-500 text-xs">${loaiGd}</span>`;
+
+            return `
+            <tr class="hover:bg-gray-50 transition border-b border-gray-100">
+                <td class="p-4 text-sm text-gray-400">#${id}</td>
+                <td class="p-4 font-medium text-gray-800">${t.username || t.Username} <span class="text-xs text-gray-400">(#${t.userId || t.UserId})</span></td>
+                <td class="p-4 font-bold text-indigo-600">+${(t.soTien || t.SoTien || 0).toLocaleString()} 💎</td>
+                <td class="p-4">${phuongThuc}</td>
+                <td class="p-4 text-sm text-gray-500">${new Date(t.taoLuc || t.TaoLuc).toLocaleString()}</td>
+                <td class="p-4 text-center">${statusBadge}</td>
+                <td class="p-4 text-right">${actionBtns}</td>
+            </tr>
+            `;
+        }).join('');
+
+        const totalPages = Math.ceil(totalItems / pageSize);
+        let pagesHtml = '';
+        for(let i=1; i<=totalPages; i++) {
+            if(i === 1 || i === totalPages || Math.abs(page - i) <= 2) {
+                pagesHtml += `<button onclick="loadData(${i})" class="px-3.5 py-1.5 rounded-lg border text-sm font-medium transition ${i === page ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-gray-600 border-gray-300 hover:bg-gray-50'}">${i}</button>`;
+            } else if(i === page - 3 || i === page + 3) {
+                pagesHtml += `<span class="px-2 text-gray-400">...</span>`;
+            }
+        }
+        document.getElementById('pagination').innerHTML = pagesHtml;
+        
+        const startItem = (page - 1) * pageSize + 1;
+        const endItem = Math.min(page * pageSize, totalItems);
+        document.getElementById('pageInfo').innerText = `Hiển thị ${startItem} - ${endItem} của ${totalItems}`;
+    }
+
+    async function approveTx(id) {
+        if(!confirm('Duyệt giao dịch này? Số Coin sẽ được cộng vào ví người dùng.')) return;
+        try {
+            const res = await apiFetch(`/api/transactions/admin/approve/${id}`, { method: 'POST' });
+            if(res.ok) {
+                showToast('Duyệt thành công!');
+                loadData(currentPage);
+            } else { 
+                const data = await res.json();
+                showToast((data.message || 'Lỗi khi duyệt') + (data.error ? ': ' + data.error : ''), 'error'); 
+            }
+        } catch(e) {
+            showToast('Lỗi hệ thống: ' + e.message, 'error');
+        }
+    }
+
+    async function rejectTx(id) {
+        if(!confirm('Từ chối giao dịch này?')) return;
+        try {
+            const res = await apiFetch(`/api/transactions/admin/reject/${id}`, { method: 'POST' });
+            if(res.ok) {
+                showToast('Đã từ chối!');
+                loadData(currentPage);
+            } else { 
+                const data = await res.json();
+                showToast((data.message || 'Lỗi') + (data.error ? ': ' + data.error : ''), 'error'); 
+            }
+        } catch(e) {
+            showToast('Lỗi hệ thống: ' + e.message, 'error');
+        }
+    }
+
+    function openTopupModal() {
+        document.getElementById('topupForm').reset();
+        document.getElementById('topupModal').classList.remove('hidden');
+    }
+
+    function closeTopupModal() {
+        document.getElementById('topupModal').classList.add('hidden');
+    }
+
+    async function submitTopup() {
+        const form = document.getElementById('topupForm');
+        if(!form.checkValidity()) { form.reportValidity(); return; }
+
+        if(!confirm('Chắc chắn nạp số Coin này không?')) return;
+
+        const payload = {
+            UserId: parseInt(document.getElementById('tu_userId').value),
+            Amount: parseFloat(document.getElementById('tu_amount').value)
+        };
+
+        try {
+            const res = await apiFetch('/api/transactions/admin/manual-topup', {
+                method: 'POST',
+                body: JSON.stringify(payload)
+            });
+            if (res.ok) {
+                const data = await res.json();
+                showToast(data.message || 'Đã nạp thủ công thành công!');
+                closeTopupModal();
+                loadData(1);
+            } else {
+                const data = await res.json();
+                showToast((data.message || 'Lỗi khi nạp') + (data.error ? ': ' + data.error : ''), 'error');
+            }
+        } catch(e) {
+            showToast('Lỗi hệ thống: ' + e.message, 'error');
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => loadData(1));
+</script>
+}

@@ -1,0 +1,169 @@
+/* 1. Thiết lập chung */
+body {
+    scroll-behavior: smooth;
+    transition: background-color 0.3s, color 0.3s; /* Mượt hơn khi đổi Dark Mode */
+}
+
+/* 2. Tùy chỉnh thẻ truyện (Card) */
+.story-card {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    cursor: pointer;
+    background: #fff;
+    display: flex;
+    flex-direction: column;
+}
+
+.story-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.15);
+}
+
+/* 3. Ảnh truyện chuẩn 3:4 */
+.story-image {
+    aspect-ratio: 3 / 4;
+    object-fit: cover;
+    width: 100%;
+    display: block;
+    background-color: #e5e7eb;
+    transition: transform 0.5s ease;
+}
+
+.story-card:hover .story-image {
+    transform: scale(1.05);
+}
+
+/* 4. Hiệu ứng chữ trên ảnh */
+.gradient-overlay {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 50%;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.9) 0%, transparent 100%);
+    pointer-events: none;
+}
+
+/* 5. Xử lý văn bản */
+.line-clamp-2 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;  
+    overflow: hidden;
+    line-height: 1.4;
+}
+
+/* 6. Sidebar & BXH */
+#top-ranking .group:hover span {
+    color: #2563eb;
+    transition: 0.3s;
+}
+
+/* 7. Nút & Tương tác */
+button {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+button:active {
+    transform: scale(0.95);
+}
+
+/* 8. Tùy chỉnh Scrollbar */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+::-webkit-scrollbar-thumb {
+    background: rgba(156, 163, 175, 0.4);
+    border-radius: 10px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: rgba(156, 163, 175, 0.8);
+}
+
+/* 9. Header & Menu */
+header nav a::after {
+    content: '';
+    position: absolute;
+    width: 0;
+    height: 2px;
+    bottom: -4px;
+    left: 0;
+    background-color: #facc15;
+    transition: width 0.3s ease;
+}
+
+header nav a:hover::after {
+    width: 100%;
+}
+
+/* Animation cho Dropdown */
+.group:hover .group-hover\:visible {
+    animation: fadeIn 0.2s ease-out;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* 10. Dark Mode - Tối ưu lại để không bị sót phần nào */
+body.dark-mode {
+    background-color: #0f172a; /* Xanh đen sâu */
+    color: #f1f5f9;
+}
+
+body.dark-mode .bg-white {
+    background-color: #1e293b !important;
+    color: #e2e8f0;
+}
+
+body.dark-mode h2, body.dark-mode h3 {
+    color: #ffffff;
+}
+
+body.dark-mode .text-gray-800 { color: #f1f5f9; }
+body.dark-mode .text-gray-900 { color: #ffffff; }
+body.dark-mode .border-gray-300 { border-color: #334155; }
+
+/* 11. Slider */
+.scrollbar-hide::-webkit-scrollbar {
+    display: none;
+}
+.scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+
+#slider {
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+}
+
+#slider > div {
+    scroll-snap-align: center;
+}
+
+/* Hiệu ứng mờ ảo cho background trang đăng nhập */
+body {
+    background: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%);
+}
+
+/* Phong cách fallback khi tiêu đề bị lỗi encoding */
+.text-fallback {
+    opacity: 0.7;
+    font-style: italic;
+}
+
+/* Hiệu ứng xuất hiện khung đăng nhập */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fadeIn {
+    animation: fadeIn 0.5s ease-out;
+}

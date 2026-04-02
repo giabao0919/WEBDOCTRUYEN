@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Admin Panel</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="bg-gray-100 flex h-screen overflow-hidden">
+    <!-- Sidebar -->
+    <aside class="w-64 bg-gray-900 text-white flex flex-col hidden md:flex">
+        <div class="h-16 flex items-center justify-center border-b border-gray-800">
+            <a href="/Admin/Index" class="text-xl font-bold tracking-wider flex items-center">
+                <span class="mr-2">🛠️</span>ADMIN <span class="text-yellow-400 ml-1">PANEL</span>
+            </a>
+        </div>
+        <nav class="flex-1 overflow-y-auto py-4">
+            <ul class="space-y-1 px-3">
+                <li>
+                    <a href="/Admin/Index" class="block px-4 py-2 rounded-lg hover:bg-gray-800 @(ViewContext.RouteData.Values["action"]?.ToString() == "Index" ? "bg-gray-800 text-yellow-400 font-bold" : "text-gray-300")">
+                        📊 Dashboard
+                    </a>
+                </li>
+                <li>
+                    <a href="/Admin/Truyens" class="block px-4 py-2 rounded-lg hover:bg-gray-800 @(ViewContext.RouteData.Values["action"]?.ToString() == "Truyens" ? "bg-gray-800 text-yellow-400 font-bold" : "text-gray-300")">
+                        📖 Quản lý Truyện
+                    </a>
+                </li>
+                <li>
+                    <a href="/Admin/Chaps" class="block px-4 py-2 rounded-lg hover:bg-gray-800 @(ViewContext.RouteData.Values["action"]?.ToString() == "Chaps" ? "bg-gray-800 text-yellow-400 font-bold" : "text-gray-300")">
+                        📑 Quản lý Chương
+                    </a>
+                </li>
+                <li>
+                    <a href="/Admin/Loais" class="block px-4 py-2 rounded-lg hover:bg-gray-800 @(ViewContext.RouteData.Values["action"]?.ToString() == "Loais" ? "bg-gray-800 text-yellow-400 font-bold" : "text-gray-300")">
+                        🏷️ Quản lý Thể Loại
+                    </a>
+                </li>
+                <li>
+                    <a href="/Admin/TacGias" class="block px-4 py-2 rounded-lg hover:bg-gray-800 @(ViewContext.RouteData.Values["action"]?.ToString() == "TacGias" ? "bg-gray-800 text-yellow-400 font-bold" : "text-gray-300")">
+                        ✍️ Quản lý Tác Giả
+                    </a>
+                </li>
+                <li>
+                    <a href="/Admin/Users" class="block px-4 py-2 rounded-lg hover:bg-gray-800 @(ViewContext.RouteData.Values["action"]?.ToString() == "Users" ? "bg-gray-800 text-yellow-400 font-bold" : "text-gray-300")">
+                        👥 Quản lý Người Dùng
+                    </a>
+                </li>
+                <li class="pt-3">
+                    <p class="px-4 text-[10px] uppercase tracking-widest text-gray-500 font-bold mb-1">Tính năng mới</p>
+                </li>
+                <li>
+                    <a href="/Admin/NhomDich" class="block px-4 py-2 rounded-lg hover:bg-gray-800 @(ViewContext.RouteData.Values["action"]?.ToString() == "NhomDich" ? "bg-gray-800 text-yellow-400 font-bold" : "text-gray-300")">
+                        🏗️ Nhóm Dịch
+                    </a>
+                </li>
+                <li>
+                    <a href="/Admin/Comments" class="block px-4 py-2 rounded-lg hover:bg-gray-800 @(ViewContext.RouteData.Values["action"]?.ToString() == "Comments" ? "bg-gray-800 text-yellow-400 font-bold" : "text-gray-300")">
+                        💬 Bình Luận
+                    </a>
+                </li>
+                <li>
+                    <a href="/Admin/Ratings" class="block px-4 py-2 rounded-lg hover:bg-gray-800 @(ViewContext.RouteData.Values["action"]?.ToString() == "Ratings" ? "bg-gray-800 text-yellow-400 font-bold" : "text-gray-300")">
+                        ⭐ Đánh Giá
+                    </a>
+                </li>
+                <li>
+                    <a href="/Admin/Notifications" class="block px-4 py-2 rounded-lg hover:bg-gray-800 @(ViewContext.RouteData.Values["action"]?.ToString() == "Notifications" ? "bg-gray-800 text-yellow-400 font-bold" : "text-gray-300")">
+                        🔔 Thông Báo
+                    </a>
+                </li>
+                <li>
+                    <a href="/Admin/Transactions" class="block px-4 py-2 rounded-lg hover:bg-gray-800 @(ViewContext.RouteData.Values["action"]?.ToString() == "Transactions" ? "bg-gray-800 text-yellow-400 font-bold" : "text-gray-300")">
+                        💰 Nạp Coin
+                    </a>
+                </li>
+            </ul>
+        </nav>
+        <div class="p-4 border-t border-gray-800">
+            <a href="/Home/Index" class="block w-full text-center px-4 py-2 bg-blue-600 hover:bg-blue-700 rounded-lg text-white font-medium transition">
+                ⬅️ Trở về Web
+            </a>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="flex-1 flex flex-col h-screen overflow-hidden">
+        <!-- Header -->
+        <header class="h-16 bg-white shadow-sm flex items-center justify-between px-6 z-10">
+            <div class="flex items-center md:hidden">
+                <button class="text-gray-500 hover:text-gray-700">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"></path></svg>
+                </button>
+                <span class="ml-4 font-bold">Admin Panel</span>
+            </div>
+            <div class="hidden md:block">
+                <h1 class="text-xl font-semibold text-gray-800">@ViewData["Title"]</h1>
+            </div>
+            <div class="flex items-center space-x-4">
+                <div class="text-sm font-medium text-gray-700">
+                    Xin chào, <span class="text-blue-600">@ViewBag.CurrentUser</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Body -->
+        <main class="flex-1 overflow-y-auto bg-gray-50 p-6">
+            @RenderBody()
+        </main>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="fixed top-5 right-5 z-[100] pointer-events-none"></div>
+
+    <script>
+        function showToast(msg, type = 'success') {
+            const c = document.getElementById('toast-container');
+            const t = document.createElement('div');
+            t.className = `${type === 'success' ? 'bg-green-500' : 'bg-red-500'} text-white px-5 py-3 rounded-xl shadow-xl flex items-center gap-2 pointer-events-auto transform transition-all duration-300 translate-x-full opacity-0 mb-3`;
+            t.innerHTML = `<span>${type === 'success' ? '✅' : '❌'}</span><span class="text-sm font-medium">${msg}</span>`;
+            c.appendChild(t);
+            
+            // Animate in
+            setTimeout(() => {
+                t.classList.remove('translate-x-full', 'opacity-0');
+            }, 10);
+
+            // Animate out and remove
+            setTimeout(() => {
+                t.classList.add('translate-x-full', 'opacity-0');
+                setTimeout(() => t.remove(), 300);
+            }, 3000);
+        }
+
+        // Common fetch wrapper to inject token
+        async function apiFetch(url, options = {}) {
+            const token = localStorage.getItem('authToken');
+            const headers = {
+                ...options.headers
+            };
+            
+            if (token) {
+                headers['Authorization'] = `Bearer ${token}`;
+            }
+
+            if (!(options.body instanceof FormData)) {
+                headers['Content-Type'] = headers['Content-Type'] || 'application/json';
+            }
+
+            const response = await fetch(url, { ...options, headers });
+            
+            if (response.status === 401) {
+                showToast('Phiên đăng nhập hết hạn, vui lòng đăng nhập lại.', 'error');
+                setTimeout(() => window.location.href = '/Auth/Login', 2000);
+                throw new Error('Unauthorized');
+            }
+            
+            return response;
+        }
+    </script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

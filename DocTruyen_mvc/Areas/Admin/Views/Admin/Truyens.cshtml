@@ -1,0 +1,623 @@
+@{
+    ViewData["Title"] = "Quản lý Truyện";
+}
+
+<div class="mb-6 flex justify-between items-center">
+    <h2 class="text-2xl font-bold border-l-4 border-blue-600 pl-3">Danh sách Truyện</h2>
+    <button onclick="openModal()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg shadow-sm font-medium transition flex items-center">
+        <svg class="w-5 h-5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path></svg>
+        Thêm Truyện
+    </button>
+</div>
+
+<!-- Filters & Sorting -->
+<div class="bg-white p-4 rounded-lg shadow-sm border border-gray-100 mb-6 flex flex-col md:flex-row gap-4 items-center">
+    <!-- Search Bar -->
+    <div class="relative flex-1 group w-full md:max-w-md">
+        <input type="text" id="searchKeyword" autocomplete="off" placeholder="Tìm tên truyện..." 
+               class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 outline-none transition shadow-sm"
+               oninput="handleSearchInput()">
+        <!-- Autocomplete -->
+        <div id="admin-search-suggestions" class="absolute top-full left-0 right-0 mt-1 bg-white border border-gray-200 rounded-lg shadow-xl z-50 hidden max-h-60 overflow-y-auto">
+            <div id="admin-suggestions-list" class="p-1 divide-y divide-gray-50"></div>
+        </div>
+    </div>
+    
+    <!-- Bulk Delete & Sort & Search Action -->
+    <div class="flex items-center gap-2 w-full md:w-auto overflow-x-auto pb-1 md:pb-0 justify-between md:justify-end flex-wrap md:flex-nowrap">
+        <div class="flex items-center gap-2">
+            <span class="text-xs font-bold text-gray-400 uppercase tracking-wider whitespace-nowrap">Sắp xếp:</span>
+            <button onclick="setSort('az')" id="sort-az" class="sort-btn px-3 py-1.5 rounded-full text-xs font-medium border border-gray-200 hover:border-blue-500 hover:bg-blue-50 transition whitespace-nowrap">A-Z</button>
+            <button onclick="setSort('views')" id="sort-views" class="sort-btn px-3 py-1.5 rounded-full text-xs font-medium border border-blue-600 bg-blue-600 text-white transition whitespace-nowrap">Lượt xem</button>
+            <button onclick="setSort('newest')" id="sort-newest" class="sort-btn px-3 py-1.5 rounded-full text-xs font-medium border border-gray-200 hover:border-blue-500 hover:bg-blue-50 transition whitespace-nowrap">Mới nhất</button>
+        </div>
+        
+        <div class="h-6 w-px bg-gray-200 mx-2 hidden md:block"></div>
+
+        <button id="btnBulkDelete" onclick="bulkDelete()" class="hidden bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg text-sm font-medium transition shadow-sm flex items-center whitespace-nowrap">
+            <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+            Xóa đã chọn (<span id="selectedCount">0</span>)
+        </button>
+
+        <button onclick="loadData(1)" class="bg-gray-800 text-white px-6 py-2 rounded-lg text-sm font-medium hover:bg-gray-700 transition shadow-md ml-auto md:ml-0">Tìm kiếm</button>
+    </div>
+</div>
+
+<!-- Table -->
+<div class="bg-white rounded-lg shadow-sm border border-gray-100 overflow-hidden">
+    <table class="w-full text-left border-collapse">
+        <thead>
+            <tr class="bg-gray-50 border-b border-gray-200 text-gray-500 text-sm uppercase tracking-wider">
+                <th class="p-4 w-10">
+                    <input type="checkbox" id="selectAll" onchange="toggleSelectAll(this)" class="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500">
+                </th>
+                <th class="p-4 font-medium w-16">ID</th>
+                <th class="p-4 font-medium">Ảnh</th>
+                <th class="p-4 font-medium w-1/3">Tên Truyện</th>
+                <th class="p-4 font-medium">Tác Giả</th>
+                <th class="p-4 font-medium">Trạng Thái</th>
+                <th class="p-4 font-medium text-right">Thao Tác</th>
+            </tr>
+        </thead>
+        <tbody id="tableBody" class="divide-y divide-gray-100">
+            <tr><td colspan="7" class="p-8 text-center text-gray-400">Đang tải dữ liệu...</td></tr>
+        </tbody>
+    </table>
+    
+    <!-- Pagination -->
+    <div class="p-4 border-t border-gray-100 flex justify-between items-center bg-gray-50">
+        <span class="text-sm text-gray-500" id="pageInfo">Hiển thị 0 - 0 của 0 truyện</span>
+        <div class="flex space-x-1" id="pagination"></div>
+    </div>
+</div>
+
+<!-- Modal -->
+<div id="truyenModal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center">
+    <div class="bg-white w-full max-w-2xl rounded-xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+        <div class="p-4 border-b border-gray-100 flex justify-between items-center bg-gray-50">
+            <h3 class="font-bold text-lg" id="modalTitle">Thêm Truyện Mới</h3>
+            <button onclick="closeModal()" class="text-gray-400 hover:text-red-500">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+        </div>
+        <div class="p-6 overflow-y-auto flex-1">
+            <form id="truyenForm" class="space-y-4">
+                <input type="hidden" id="truyenId">
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="col-span-2">
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Tên Truyện *</label>
+                        <input type="text" id="ten" required class="w-full border border-gray-300 rounded-lg px-3 py-2 outline-none focus:border-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Tác Giả *</label>
+                        <select id="tacGiaId" required class="w-full border border-gray-300 rounded-lg px-3 py-2 outline-none focus:border-blue-500">
+                            <option value="">-- Chọn tác giả --</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Thể Loại (Giữ Ctrl để chọn nhiều)</label>
+                        <select id="loaiIds" multiple class="w-full border border-gray-300 rounded-lg px-3 py-2 outline-none focus:border-blue-500 h-24">
+                        </select>
+                    </div>
+                    <div class="col-span-2">
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Link Ảnh</label>
+                        <input type="text" id="anh" class="w-full border border-gray-300 rounded-lg px-3 py-2 outline-none focus:border-blue-500" placeholder="/images/truyen.png">
+                        
+                        <!-- Dedicated Upload Zone -->
+                        <div id="cover-upload-zone" class="mt-2 border-2 border-dashed border-gray-300 rounded-lg p-4 text-center cursor-pointer hover:border-blue-500 hover:bg-gray-50 transition group bg-white">
+                            <div id="upload-instruction" class="flex flex-col items-center justify-center space-y-2">
+                                <svg class="w-8 h-8 text-gray-400 group-hover:text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
+                                </svg>
+                                <span class="text-sm text-gray-500 group-hover:text-blue-600 font-medium">Kéo thả hoặc Dán ảnh vào đây để tải lên</span>
+                                <span class="text-[10px] text-gray-400 italic">(Hệ thống sẽ tự động cập nhật link ảnh bên trên)</span>
+                            </div>
+                            <div id="cover-preview" class="mt-2 hidden">
+                                <div class="relative inline-block">
+                                    <img src="" id="preview-img" class="h-32 w-auto object-contain rounded border border-gray-200 shadow-sm">
+                                    <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition flex items-center justify-center rounded">
+                                        <span class="text-white text-xs font-bold">Thay đổi ảnh</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-span-2">
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Trạng Thái</label>
+                        <select id="trangThai" class="w-full border border-gray-300 rounded-lg px-3 py-2 outline-none focus:border-blue-500">
+                            <option value="0">Đang ra</option>
+                            <option value="1">Hoàn thành</option>
+                        </select>
+                    </div>
+                    <div class="col-span-2">
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Mô Tả</label>
+                        <textarea id="mota" rows="4" class="w-full border border-gray-300 rounded-lg px-3 py-2 outline-none focus:border-blue-500"></textarea>
+                    </div>
+                </div>
+            </form>
+        </div>
+        <div class="p-4 border-t border-gray-100 bg-gray-50 flex justify-end space-x-2">
+            <button onclick="closeModal()" class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition font-medium">Hủy</button>
+            <button onclick="saveTruyen()" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition font-medium">Lưu Lại</button>
+        </div>
+    </div>
+</div>
+
+<!-- VIP Modal -->
+<div id="vipModal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center">
+    <div class="bg-white w-full max-w-md rounded-xl shadow-2xl overflow-hidden flex flex-col">
+        <div class="p-4 border-b border-gray-100 flex justify-between items-center bg-yellow-50">
+            <h3 class="font-bold text-lg text-yellow-800" id="vipModalTitle">Thiết lập VIP (Khóa chương)</h3>
+            <button onclick="closeVipModal()" class="text-gray-400 hover:text-red-500">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+        </div>
+        <div class="p-6">
+            <p class="text-sm text-gray-500 mb-4">Bạn đang thiết lập giá thu phí (Coin) cho các chương của truyện <strong id="vipTruyenName"></strong>.</p>
+            <input type="hidden" id="vipTruyenId">
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Giá tiền mỗi chương (Coin)</label>
+                    <input type="number" id="vipPrice" value="50" min="0" class="w-full border border-gray-300 rounded-lg px-3 py-2 outline-none focus:border-yellow-500">
+                    <p class="text-xs text-gray-400 mt-1">Gợi ý: 0 là chuyển về miễn phí.</p>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Bắt đầu thu phí từ Số Chương:</label>
+                    <input type="number" id="vipFromChapter" value="1" min="0.1" step="0.1" class="w-full border border-gray-300 rounded-lg px-3 py-2 outline-none focus:border-yellow-500">
+                    <p class="text-xs text-gray-400 mt-1">Tất cả các chương có số chương >= mức này sẽ bị đặt giá (VD: 50 thì từ chương 50 trở đi sẽ tính phí).</p>
+                </div>
+            </div>
+        </div>
+        <div class="p-4 border-t border-gray-100 bg-gray-50 flex justify-end space-x-2">
+            <button onclick="closeVipModal()" class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition font-medium">Hủy</button>
+            <button onclick="saveVip()" class="px-4 py-2 bg-yellow-600 text-white rounded-lg hover:bg-yellow-700 transition font-medium shadow-md flex items-center gap-2">
+                Áp dụng
+            </button>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    (function(window, document) {
+        console.log('🚀 Admin Truyens: Script block is being evaluated!');
+
+        let currentPage = 1;
+        let tacGias = [];
+        let loais = [];
+        let currentSort = 'views';
+        let suggestionDebounce;
+        let selectedIds = new Set();
+
+        async function init() {
+            console.log('🚀 Admin Truyens: init() called');
+            try {
+                if (typeof apiFetch !== 'function') {
+                    console.error('❌ apiFetch is NOT defined! Check _AdminLayout.cshtml');
+                    return;
+                }
+                await loadTacGiasAndLoais();
+                await loadData(1);
+            } catch (err) {
+                console.error('❌ Error during init:', err);
+            }
+        }
+
+        async function loadTacGiasAndLoais() {
+            try {
+                const [resTacGia, resLoai] = await Promise.all([
+                    apiFetch('/api/tacgia'),
+                    apiFetch('/api/loai')
+                ]);
+                tacGias = await resTacGia.json();
+                loais = await resLoai.json();
+
+                const tacGiaSelect = document.getElementById('tacGiaId');
+                if (tacGiaSelect) {
+                    tacGiaSelect.innerHTML = '<option value="">-- Chọn tác giả --</option>' + 
+                        tacGias.map(t => `<option value="${t.id}">${t.ten}</option>`).join('');
+                }
+
+                const loaiSelect = document.getElementById('loaiIds');
+                if (loaiSelect) {
+                    loaiSelect.innerHTML = loais.map(l => `<option value="${l.id}">${l.ten}</option>`).join('');
+                }
+            } catch(e) { console.error('❌ Error in loadTacGiasAndLoais:', e); }
+        }
+
+        async function loadData(page) {
+            console.log('📅 loadData called for page:', page);
+            selectedIds.clear();
+            updateBulkDeleteButton();
+            const selectAll = document.getElementById('selectAll');
+            if (selectAll) selectAll.checked = false;
+
+            currentPage = page;
+            const q = document.getElementById('searchKeyword')?.value || '';
+            const url = q 
+                ? `/api/truyen/search?q=${encodeURIComponent(q)}&sort=${currentSort}&page=${page}&pageSize=10` 
+                : `/api/truyen?page=${page}&pageSize=10&sort=${currentSort}`;
+            
+            try {
+                const res = await apiFetch(url);
+                const data = await res.json();
+                
+                let normalizedData = {
+                    data: data.data || data.Data || (data.truyens ? data.truyens : []),
+                    totalItems: data.totalItems || data.TotalItems || (data.truyens ? data.truyens.length : 0),
+                    page: data.page || data.Page || 1,
+                    pageSize: data.pageSize || data.PageSize || 10
+                };
+
+                renderTable(normalizedData);
+            } catch(e) {
+                console.error('❌ Error in loadData:', e);
+                showToast('Lỗi tải dữ liệu', 'error');
+            }
+        }
+
+        function setSort(mode) {
+            currentSort = mode;
+            document.querySelectorAll('.sort-btn').forEach(btn => {
+                btn.classList.remove('bg-blue-600', 'text-white', 'border-blue-600');
+                btn.classList.add('bg-white', 'text-gray-600', 'border-gray-200');
+            });
+            const active = document.getElementById('sort-' + mode);
+            if (active) {
+                active.classList.remove('bg-white', 'text-gray-600', 'border-gray-200');
+                active.classList.add('bg-blue-600', 'text-white', 'border-blue-600');
+            }
+            loadData(1);
+        }
+
+        async function handleSearchInput() {
+            const q = document.getElementById('searchKeyword').value.trim();
+            const drop = document.getElementById('admin-search-suggestions');
+            const list = document.getElementById('admin-suggestions-list');
+
+            if (q.length < 1) {
+                drop.classList.add('hidden');
+                return;
+            }
+
+            clearTimeout(suggestionDebounce);
+            suggestionDebounce = setTimeout(async () => {
+                try {
+                    const res = await fetch(`/api/search/suggestions?q=${encodeURIComponent(q)}`);
+                    const suggestions = await res.json();
+                    if (suggestions.length > 0) {
+                        list.innerHTML = suggestions.map(s => `
+                            <div onclick="selectSuggestion('${s.ten.replace(/'/g, "\\'")}')" 
+                                 class="px-3 py-2 hover:bg-blue-50 cursor-pointer rounded transition flex items-center justify-between group">
+                                <span class="text-sm font-medium text-gray-700 group-hover:text-blue-600">${s.ten}</span>
+                                <span class="text-[10px] text-gray-400">#${s.id}</span>
+                            </div>
+                        `).join('');
+                        drop.classList.remove('hidden');
+                    } else {
+                        drop.classList.add('hidden');
+                    }
+                } catch(e) {}
+            }, 300);
+        }
+
+        function selectSuggestion(name) {
+            document.getElementById('searchKeyword').value = name;
+            document.getElementById('admin-search-suggestions').classList.add('hidden');
+            loadData(1);
+        }
+
+        function renderTable(data) {
+            const tbody = document.getElementById('tableBody');
+            if (!tbody) return;
+
+            if(!data.data || !data.data.length) {
+                tbody.innerHTML = `<tr><td colspan="7" class="p-8 text-center text-gray-400">Không tìm thấy truyện nào</td></tr>`;
+                document.getElementById('pagination').innerHTML = '';
+                document.getElementById('pageInfo').innerText = 'Hiển thị 0 truyện';
+                return;
+            }
+
+            tbody.innerHTML = data.data.map(t => `
+                <tr class="hover:bg-gray-50 transition border-b border-gray-100">
+                    <td class="p-4">
+                        <input type="checkbox" value="${t.id}" onchange="toggleSelect(${t.id}, this)" 
+                               ${selectedIds.has(t.id) ? 'checked' : ''}
+                               class="row-checkbox w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500">
+                    </td>
+                    <td class="p-4 text-sm text-gray-400">#${t.id}</td>
+                    <td class="p-4"><img src="${t.anh || 'https://via.placeholder.com/50'}" class="w-10 h-14 object-cover rounded shadow-sm border border-gray-200" onerror="this.src='https://via.placeholder.com/50'"></td>
+                    <td class="p-4 font-medium text-gray-800">${t.ten}</td>
+                    <td class="p-4 text-sm text-gray-500">${t.tacGia || ''}</td>
+                    <td class="p-4 text-sm"><span class="px-2 py-1 rounded-full text-xs font-semibold ${t.trangThai === 'Hoàn thành' ? 'bg-green-100 text-green-700' : 'bg-blue-100 text-blue-700'}">${t.trangThai || 'Đang ra'}</span></td>
+                    <td class="p-4 text-right space-x-1">
+                        <button onclick="openVipModal(${t.id}, '${t.ten.replace(/'/g, "\\'")}')" class="text-yellow-600 hover:bg-yellow-50 p-2 rounded-lg transition" title="Thiết lập VIP"><svg class="w-5 h-5 line-clamp-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg></button>
+                        <button onclick="editTruyen(${t.id})" class="text-blue-500 hover:bg-blue-50 p-2 rounded-lg transition" title="Sửa"><svg class="w-5 h-5 line-clamp-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg></button>
+                        <button onclick="deleteTruyen(${t.id})" class="text-red-500 hover:bg-red-50 p-2 rounded-lg transition" title="Xóa"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg></button>
+                    </td>
+                </tr>
+            `).join('');
+
+            const totalPages = Math.ceil(data.totalItems / data.pageSize);
+            let pagesHtml = '';
+            for(let i=1; i<=totalPages; i++) {
+                if(i === 1 || i === totalPages || Math.abs(data.page - i) <= 2) {
+                    pagesHtml += `<button onclick="loadData(${i})" class="px-3.5 py-1.5 rounded-lg border text-sm font-medium transition ${i === data.page ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-gray-600 border-gray-300 hover:bg-gray-50'}">${i}</button>`;
+                } else if(i === data.page - 3 || i === data.page + 3) {
+                    pagesHtml += `<span class="px-2 text-gray-400">...</span>`;
+                }
+            }
+            document.getElementById('pagination').innerHTML = pagesHtml;
+            
+            const startItem = (data.page - 1) * data.pageSize + 1;
+            const endItem = Math.min(data.page * data.pageSize, data.totalItems);
+            document.getElementById('pageInfo').innerText = `Hiển thị ${startItem} - ${endItem} của ${data.totalItems} truyện`;
+        }
+
+        function toggleSelect(id, el) {
+            if (el.checked) selectedIds.add(id);
+            else selectedIds.delete(id);
+            updateBulkDeleteButton();
+        }
+
+        function toggleSelectAll(el) {
+            const checkboxes = document.querySelectorAll('.row-checkbox');
+            checkboxes.forEach(cb => {
+                cb.checked = el.checked;
+                const id = parseInt(cb.value);
+                if (el.checked) selectedIds.add(id);
+                else selectedIds.delete(id);
+            });
+            updateBulkDeleteButton();
+        }
+
+        function updateBulkDeleteButton() {
+            const btn = document.getElementById('btnBulkDelete');
+            const count = document.getElementById('selectedCount');
+            if (selectedIds.size > 0) {
+                btn.classList.remove('hidden');
+                count.innerText = selectedIds.size;
+            } else {
+                btn.classList.add('hidden');
+            }
+        }
+
+        async function bulkDelete() {
+            if (selectedIds.size === 0) return;
+            if (!confirm(`Xóa ${selectedIds.size} truyện đã chọn? Thao tác này sẽ xóa kèm toàn bộ chương!`)) return;
+
+            try {
+                const res = await apiFetch('/api/truyen/bulk-delete', {
+                    method: 'POST',
+                    body: JSON.stringify(Array.from(selectedIds))
+                });
+                if (res.ok) {
+                    showToast(`Đã xóa ${selectedIds.size} truyện thành công.`);
+                    selectedIds.clear();
+                    loadData(currentPage);
+                } else {
+                    const d = await res.json();
+                    showToast(d.message || 'Lỗi khi xóa hàng loạt', 'error');
+                }
+            } catch (e) { showToast('Lỗi kết nối server', 'error'); }
+        }
+
+        function openModal() {
+            const form = document.getElementById('truyenForm');
+            if(form) form.reset();
+            document.getElementById('truyenId').value = '';
+            document.getElementById('modalTitle').innerText = 'Thêm Truyện Mới';
+            const options = document.getElementById('loaiIds').options;
+            for (let i = 0; i < options.length; i++) options[i].selected = false;
+            updatePreview('');
+            document.getElementById('truyenModal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('truyenModal').classList.add('hidden');
+        }
+
+        async function editTruyen(id) {
+            try {
+                const res = await apiFetch(`/api/truyen/${id}`);
+                const t = await res.json();
+                document.getElementById('truyenId').value = t.id;
+                document.getElementById('ten').value = t.ten;
+                document.getElementById('tacGiaId').value = t.tacGiaId || '';
+                document.getElementById('anh').value = t.anh || '';
+                document.getElementById('trangThai').value = t.trangThai === 'Hoàn thành' ? 1 : 0;
+                document.getElementById('mota').value = t.moTa || t.mota || '';
+
+                const loaiIds = t.theLoais ? t.theLoais.map(tl => tl.id) : [];
+                const options = document.getElementById('loaiIds').options;
+                for (let i = 0; i < options.length; i++) {
+                    options[i].selected = loaiIds.includes(parseInt(options[i].value));
+                }
+
+                document.getElementById('modalTitle').innerText = 'Sửa Truyện #' + t.id;
+                updatePreview(t.anh || '');
+                document.getElementById('truyenModal').classList.remove('hidden');
+            } catch(e) { showToast('Không thể tải thông tin truyện', 'error'); }
+        }
+
+        async function saveTruyen() {
+            const form = document.getElementById('truyenForm');
+            if(!form.checkValidity()) { form.reportValidity(); return; }
+
+            const sel = document.getElementById('loaiIds');
+            const selectedLoais = [];
+            for (let i = 0; i < sel.options.length; i++) {
+                if (sel.options[i].selected) selectedLoais.push(parseInt(sel.options[i].value));
+            }
+
+            const id = document.getElementById('truyenId').value;
+            const payload = {
+                Ten: document.getElementById('ten').value,
+                TacGiaId: parseInt(document.getElementById('tacGiaId').value) || null,
+                Anh: document.getElementById('anh').value,
+                TrangThai: parseInt(document.getElementById('trangThai').value),
+                MoTa: document.getElementById('mota').value,
+                LoaiIds: selectedLoais
+            };
+
+            const method = id ? 'PUT' : 'POST';
+            const url = id ? `/api/truyen/${id}` : `/api/truyen`;
+
+            try {
+                const res = await apiFetch(url, { method: method, body: JSON.stringify(payload) });
+                if(res.ok) {
+                    showToast(id ? 'Cập nhật thành công!' : 'Thêm mới thành công!');
+                    closeModal();
+                    loadData(currentPage);
+                } else {
+                    const err = await res.json();
+                    showToast(err.message || 'Có lỗi xảy ra', 'error');
+                }
+            } catch(e) { showToast('Lỗi kết nối server', 'error'); }
+        }
+
+        async function deleteTruyen(id) {
+            if(!confirm('Xóa truyện #' + id + '? Thao tác này sẽ xóa tất cả chương.')) return;
+            try {
+                const res = await apiFetch(`/api/truyen/${id}`, { method: 'DELETE' });
+                if(res.ok) {
+                    showToast('Xóa truyện thành công!');
+                    loadData(currentPage);
+                } else { showToast('Không thể xóa truyện', 'error'); }
+            } catch(e) {}
+        }
+
+        // --- VIP LOGIC ---
+        function openVipModal(id, ten) {
+            document.getElementById('vipTruyenId').value = id;
+            document.getElementById('vipTruyenName').innerText = ten;
+            document.getElementById('vipPrice').value = '50';
+            document.getElementById('vipFromChapter').value = '50';
+            document.getElementById('vipModal').classList.remove('hidden');
+        }
+
+        function closeVipModal() {
+            document.getElementById('vipModal').classList.add('hidden');
+        }
+
+        async function saveVip() {
+            const id = document.getElementById('vipTruyenId').value;
+            const price = parseInt(document.getElementById('vipPrice').value);
+            const fromChapter = parseFloat(document.getElementById('vipFromChapter').value);
+
+            if (isNaN(price) || price < 0 || isNaN(fromChapter)) {
+                showToast('Thông tin nhập vào không hợp lệ', 'error');
+                return;
+            }
+
+            try {
+                const res = await apiFetch(`/api/truyen/${id}/chaps/bulk-GiaTien`, {
+                    method: 'POST',
+                    body: JSON.stringify({ GiaTien: price, FromChapter: fromChapter })
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    showToast(data.message || 'Cập nhật VIP thành công!');
+                    closeVipModal();
+                } else {
+                    showToast('Lỗi khi thiết lập VIP', 'error');
+                }
+            } catch (e) {
+                showToast('Lỗi kết nối server', 'error');
+            }
+        }
+
+        function updatePreview(url) {
+            const previewImg = document.getElementById('preview-img');
+            const previewZone = document.getElementById('cover-preview');
+            const instructionZone = document.getElementById('upload-instruction');
+            if (!previewImg || !previewZone || !instructionZone) return;
+            if (url) {
+                previewImg.src = url;
+                previewZone.classList.remove('hidden');
+                instructionZone.classList.add('hidden');
+            } else {
+                previewImg.src = '';
+                previewZone.classList.add('hidden');
+                instructionZone.classList.remove('hidden');
+            }
+        }
+
+        const handleZoneUpload = async (file) => {
+            if (!file || !file.type.startsWith('image/')) return;
+            const storyName = document.getElementById('ten').value;
+            if (!storyName) { showToast('Vui lòng nhập tên truyện trước khi tải ảnh!', 'warning'); return; }
+
+            showToast('Đang tải lên ảnh...', 'info');
+            const formData = new FormData();
+            formData.append('file', file);
+            try {
+                const token = localStorage.getItem('authToken');
+                const res = await fetch(`/api/upload/story-cover?storyName=${encodeURIComponent(storyName)}`, {
+                    method: 'POST',
+                    headers: { 'Authorization': `Bearer ${token}` },
+                    body: formData
+                });
+                if (res.ok) {
+                    const d = await res.json();
+                    document.getElementById('anh').value = d.url;
+                    updatePreview(d.url);
+                    showToast('Tải lên thành công!');
+                } else { showToast('Lỗi khi tải ảnh lên', 'error'); }
+            } catch (err) { showToast('Lỗi kết nối server', 'error'); }
+        };
+
+        function onDomReady() {
+            console.log('🏠 DOMContentLoaded fired!');
+            init();
+            
+            const anhInput = document.getElementById('anh');
+            const uploadZone = document.getElementById('cover-upload-zone');
+            if (anhInput) anhInput.addEventListener('input', (e) => updatePreview(e.target.value));
+
+            if (uploadZone) {
+                uploadZone.addEventListener('dragover', (e) => { e.preventDefault(); uploadZone.classList.add('border-blue-500', 'bg-blue-50/50'); });
+                uploadZone.addEventListener('dragleave', () => { uploadZone.classList.remove('border-blue-500', 'bg-blue-50/50'); });
+                uploadZone.addEventListener('drop', (e) => { e.preventDefault(); uploadZone.classList.remove('border-blue-500', 'bg-blue-50/50'); handleZoneUpload(e.dataTransfer.files[0]); });
+            }
+
+            document.addEventListener('paste', (e) => {
+                const modal = document.getElementById('truyenModal');
+                if (modal && !modal.classList.contains('hidden')) {
+                    if (!['INPUT', 'TEXTAREA'].includes(e.target.tagName)) {
+                        const items = (e.clipboardData || e.originalEvent.clipboardData).items;
+                        for (let i = 0; i < items.length; i++) {
+                            if (items[i].type.indexOf("image") !== -1) { handleZoneUpload(items[i].getAsFile()); break; }
+                        }
+                    }
+                }
+            });
+        }
+
+        // --- Export to window ---
+        window.loadData = loadData;
+        window.setSort = setSort;
+        window.handleSearchInput = handleSearchInput;
+        window.selectSuggestion = selectSuggestion;
+        window.toggleSelect = toggleSelect;
+        window.toggleSelectAll = toggleSelectAll;
+        window.bulkDelete = bulkDelete;
+        window.openModal = openModal;
+        window.closeModal = closeModal;
+        window.editTruyen = editTruyen;
+        window.saveTruyen = saveTruyen;
+        window.deleteTruyen = deleteTruyen;
+        window.openVipModal = openVipModal;
+        window.closeVipModal = closeVipModal;
+        window.saveVip = saveVip;
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', onDomReady);
+        } else {
+            onDomReady();
+        }
+
+    })(window, document);
+</script>
+}
+

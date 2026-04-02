@@ -1,0 +1,161 @@
+@{
+    ViewData["Title"] = "Quản lý Nhóm Dịch";
+    Layout = "_AdminLayout";
+}
+
+<div class="space-y-6">
+    <!-- Header -->
+    <div class="flex items-center justify-between">
+        <div>
+            <h2 class="text-2xl font-bold text-gray-800">🏗️ Quản lý Nhóm Dịch</h2>
+            <p class="text-gray-500 text-sm mt-1">Thêm, sửa, xóa các nhóm dịch truyện</p>
+        </div>
+        <button onclick="openAddModal()" class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-xl font-bold shadow transition flex items-center gap-2">
+            ➕ Thêm Nhóm Dịch
+        </button>
+    </div>
+
+    <!-- Table -->
+    <div class="bg-white rounded-xl shadow overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase">ID</th>
+                        <th class="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase">Tên nhóm</th>
+                        <th class="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase">Mô tả</th>
+                        <th class="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase">Số truyện</th>
+                        <th class="px-6 py-3 text-right text-xs font-bold text-gray-500 uppercase">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody id="nhom-table" class="divide-y divide-gray-100">
+                    <tr><td colspan="5" class="text-center py-10 text-gray-400 animate-pulse">Đang tải...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Thêm/Sửa -->
+<div id="modal" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 hidden">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6">
+        <h3 id="modal-title" class="text-xl font-bold text-gray-800 mb-5">Thêm Nhóm Dịch</h3>
+        <input type="hidden" id="edit-id">
+        <div class="space-y-4">
+            <div>
+                <label class="block text-sm font-semibold text-gray-700 mb-1">Tên nhóm <span class="text-red-500">*</span></label>
+                <input id="form-ten" type="text" placeholder="Vd: Nhóm dịch ABC..."
+                       class="w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400">
+            </div>
+            <div>
+                <label class="block text-sm font-semibold text-gray-700 mb-1">Mô tả</label>
+                <textarea id="form-mota" rows="3" placeholder="Mô tả ngắn về nhóm..."
+                          class="w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 resize-none"></textarea>
+            </div>
+        </div>
+        <div class="flex gap-3 mt-6">
+            <button onclick="closeModal()" class="flex-1 border border-gray-200 hover:bg-gray-50 text-gray-700 font-bold py-2.5 rounded-xl transition">Hủy</button>
+            <button onclick="saveNhom()" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 rounded-xl transition">Lưu</button>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    let nhoms = [];
+
+    async function loadNhoms() {
+        try {
+            const res = await apiFetch('/api/nhomdich');
+            if (!res.ok) {
+                console.error('API Error:', res.status, res.statusText);
+                const text = await res.text();
+                console.error('Response Body:', text.substring(0, 500));
+                throw new Error('API returned ' + res.status);
+            }
+            nhoms = await res.json();
+            renderTable(nhoms);
+        } catch(e) {
+            console.error('Fetch Error:', e);
+            document.getElementById('nhom-table').innerHTML = '<tr><td colspan="5" class="text-center py-6 text-red-500 text-sm">Lỗi khi tải dữ liệu. Vui lòng kiểm tra console.</td></tr>';
+        }
+    }
+
+    function renderTable(data) {
+        const tb = document.getElementById('nhom-table');
+        if (!data.length) {
+            tb.innerHTML = '<tr><td colspan="5" class="text-center py-10 text-gray-400">Chưa có nhóm dịch nào</td></tr>';
+            return;
+        }
+        tb.innerHTML = data.map(n => `
+            <tr class="hover:bg-gray-50 transition">
+                <td class="px-6 py-4 text-sm font-mono text-gray-500">#${n.id}</td>
+                <td class="px-6 py-4">
+                    <span class="font-semibold text-gray-800">${n.tenNhom}</span>
+                </td>
+                <td class="px-6 py-4 text-sm text-gray-500 max-w-xs truncate">${n.mota || '<span class="italic text-gray-300">Chưa có mô tả</span>'}</td>
+                <td class="px-6 py-4 text-sm text-gray-600">${n.soTruyen ?? 0} truyện</td>
+                <td class="px-6 py-4 text-right">
+                    <button onclick="openEditModal(${n.id})" class="text-blue-600 hover:text-blue-800 font-medium text-sm mr-3">✏️ Sửa</button>
+                    <button onclick="deleteNhom(${n.id})" class="text-red-500 hover:text-red-700 font-medium text-sm">🗑 Xóa</button>
+                </td>
+            </tr>
+        `).join('');
+    }
+
+    function openAddModal() {
+        document.getElementById('modal-title').textContent = 'Thêm Nhóm Dịch';
+        document.getElementById('edit-id').value = '';
+        document.getElementById('form-ten').value = '';
+        document.getElementById('form-mota').value = '';
+        document.getElementById('modal').classList.remove('hidden');
+    }
+
+    function openEditModal(id) {
+        const nhom = nhoms.find(n => n.id === id);
+        if (!nhom) return;
+        document.getElementById('modal-title').textContent = 'Sửa Nhóm Dịch';
+        document.getElementById('edit-id').value = nhom.id;
+        document.getElementById('form-ten').value = nhom.tenNhom || '';
+        document.getElementById('form-mota').value = nhom.mota || '';
+        document.getElementById('modal').classList.remove('hidden');
+    }
+
+    function closeModal() { document.getElementById('modal').classList.add('hidden'); }
+
+    async function saveNhom() {
+        const id = document.getElementById('edit-id').value;
+        const ten = document.getElementById('form-ten').value.trim();
+        const mota = document.getElementById('form-mota').value.trim();
+        if (!ten) { showToast('Vui lòng nhập tên nhóm', 'error'); return; }
+
+        try {
+            let res;
+            if (id) {
+                res = await apiFetch(`/api/nhomdich/${id}`, { method: 'PUT', body: JSON.stringify({ id: parseInt(id), tenNhom: ten, mota }) });
+            } else {
+                res = await apiFetch('/api/nhomdich', { method: 'POST', body: JSON.stringify({ tenNhom: ten, mota }) });
+            }
+            if (res.ok) {
+                closeModal();
+                showToast(id ? 'Đã cập nhật nhóm dịch' : 'Đã thêm nhóm dịch mới');
+                loadNhoms();
+            } else {
+                const err = await res.json();
+                showToast(err.message || 'Lỗi', 'error');
+            }
+        } catch(e) { showToast('Lỗi kết nối', 'error'); }
+    }
+
+    async function deleteNhom(id) {
+        if (!confirm('Xóa nhóm dịch này? Các truyện thuộc nhóm sẽ bị tách ra.')) return;
+        try {
+            const res = await apiFetch(`/api/nhomdich/${id}`, { method: 'DELETE' });
+            if (res.ok) { showToast('Đã xóa nhóm dịch'); loadNhoms(); }
+            else showToast('Không thể xóa', 'error');
+        } catch(e) { showToast('Lỗi kết nối', 'error'); }
+    }
+
+    loadNhoms();
+</script>
+}

@@ -1,0 +1,262 @@
+@{
+    ViewData["Title"] = "Truyện theo dõi - NetTruyen Clone";
+    Layout = "_Layout";
+}
+<meta charset="UTF-8">
+<header class="bg-gray-100 py-4 border-b">
+    <div class="container mx-auto px-4">
+        <h1 class="text-2xl font-bold text-gray-800">Truyện theo dõi</h1>
+        <p class="text-gray-600 mt-1">Danh sách các truyện bạn đã theo dõi</p>
+    </div>
+</header>
+
+<!-- Breadcrumb -->
+<div class="bg-white border-b py-2">
+    <div class="container mx-auto px-4 text-sm text-gray-500 flex gap-2">
+        <a href="/Home/Index" class="hover:text-blue-600">Trang chủ</a>
+        <span>/</span>
+        <span class="text-gray-800 font-medium">Theo dõi</span>
+    </div>
+</div>
+
+<main class="container mx-auto px-4 py-8">
+    <div id="loading" class="text-center py-8">
+        <div class="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+        <p class="mt-2 text-gray-600">Đang tải...</p>
+    </div>
+
+    <div id="favorites-content" class="hidden">
+        <div class="flex items-center justify-between mb-6">
+            <div>
+                <h2 class="text-xl font-bold text-gray-800 flex items-center gap-2">
+                    <span class="text-2xl">❤️</span>
+                    Truyện yêu thích
+                </h2>
+                <p id="count-text" class="text-sm text-gray-600 mt-1">Đang tải...</p>
+            </div>
+            <div class="flex items-center gap-2">
+                <span class="text-sm text-gray-500">Sắp xếp:</span>
+                <select id="sort-select" class="border rounded px-3 py-1 text-sm" onchange="changeSort(this.value)">
+                    <option value="newest">Mới nhất</option>
+                    <option value="oldest">Cũ nhất</option>
+                    <option value="name">Tên A-Z</option>
+                    <option value="popular">Phổ biến</option>
+                </select>
+            </div>
+        </div>
+
+        <div id="favorites-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+            <!-- Favorites will be loaded here -->
+        </div>
+
+        <div id="empty-state" class="hidden text-center py-12">
+            <div class="text-6xl mb-4">📚</div>
+            <h3 class="text-xl font-bold text-gray-800 mb-2">Chưa có truyện theo dõi</h3>
+            <p class="text-gray-600 mb-6">Hãy khám phá và thêm truyện yêu thích vào danh sách theo dõi của bạn!</p>
+            <a href="/Home/Index" class="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition">
+                Khám phá truyện
+            </a>
+        </div>
+    </div>
+</main>
+
+@section Scripts {
+    <script>
+        console.log('🚀 TheoDoi.cshtml script is running');
+        let currentSort = 'newest';
+        let favoritesData = [];
+
+        // Khởi tạo trực tiếp vì script nằm ở cuối trang
+        loadFavorites();
+
+        async function loadFavorites() {
+            const loading = document.getElementById('loading');
+            const content = document.getElementById('favorites-content');
+            
+            try {
+                const token = localStorage.getItem('authToken');
+                if (!token) {
+                    window.location.href = '/Auth/Login';
+                    return;
+                }
+
+                // Add a timeout to the fetch call
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 10000); // 10s timeout
+
+                const response = await fetch('/api/favorites', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    signal: controller.signal
+                });
+                clearTimeout(timeoutId);
+
+                if (response.ok) {
+                    const data = await response.json();
+                    // Unified data handling - API now returns camelCase
+                    favoritesData = Array.isArray(data) ? data : (data.value || []);
+                    renderFavorites();
+                } else if (response.status === 401) {
+                    window.location.href = '/Auth/Login';
+                } else {
+                    const errorData = await response.json().catch(() => ({}));
+                    throw new Error(errorData.message || 'Failed to load favorites');
+                }
+            } catch (error) {
+                console.error('Error loading favorites:', error);
+                const errorMessage = error.name === 'AbortError' ? 'Yêu cầu quá hạn (timeout)' : 'Không thể tải danh sách theo dõi';
+                if (typeof showToast === 'function') {
+                    showToast(errorMessage, 'error');
+                } else {
+                    alert(errorMessage);
+                }
+                // Show empty state on error to avoid infinite loading
+                favoritesData = [];
+                renderFavorites();
+            } finally {
+                if (loading) loading.classList.add('hidden');
+                if (content) content.classList.remove('hidden');
+            }
+        }
+
+        function renderFavorites() {
+            const grid = document.getElementById('favorites-grid');
+            const countText = document.getElementById('count-text');
+            const emptyState = document.getElementById('empty-state');
+            const loading = document.getElementById('loading');
+            const content = document.getElementById('favorites-content');
+
+            if (loading) loading.classList.add('hidden');
+            if (content) content.classList.remove('hidden');
+
+            if (!grid) return;
+
+            if (favoritesData.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                countText.textContent = '0 truyện đang theo dõi';
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            countText.textContent = `${favoritesData.length} truyện đang theo dõi`;
+
+            // Sort data - now using camelCase consistently
+            const sortedData = [...favoritesData].sort((a, b) => {
+                const truyenA = a.truyen || {};
+                const truyenB = b.truyen || {};
+                const themLucA = a.themLuc;
+                const themLucB = b.themLuc;
+
+                switch (currentSort) {
+                    case 'oldest':
+                        return new Date(themLucA) - new Date(themLucB);
+                    case 'name':
+                        return (truyenA.ten || '').localeCompare(truyenB.ten || '');
+                    case 'popular':
+                        return (truyenB.viewCount || 0) - (truyenA.viewCount || 0);
+                    default: // newest
+                        return new Date(themLucB) - new Date(themLucA);
+                }
+            });
+
+            grid.innerHTML = sortedData.map(favorite => {
+                const truyen = favorite.truyen || {};
+                const truyenId = truyen.id;
+                const truyenTen = truyen.ten || 'Truyện không xác định';
+                const truyenAnh = truyen.anh;
+                const anh = truyenAnh || 'https://via.placeholder.com/200x300/cccccc/000000?text=' + encodeURIComponent(truyenTen);
+                const tacGiaObj = truyen.tacGia;
+                const tacGia = tacGiaObj ? (tacGiaObj.ten || tacGiaObj.Ten || 'Đang cập nhật') : 'Đang cập nhật';
+                
+                const truyenLoais = truyen.truyenLoais || [];
+                const theLoaiList = truyenLoais.length > 0
+                    ? truyenLoais.map(tl => {
+                        const l = tl.loai;
+                        return l ? l.ten : null;
+                    }).filter(Boolean)
+                    : [];
+                const theLoai = theLoaiList.length > 0 ? theLoaiList.join(', ') : 'Chưa phân loại';
+                
+                const viewCount = truyen.viewCount || 0;
+
+                return `
+                    <a href="/Truyen/Detail/${truyenId}" class="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-xl transition-all duration-200 cursor-pointer group hover:-translate-y-1 block">
+                        <div class="relative h-48">
+                            <img src="${anh}" alt="${truyenTen}"
+                                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                                 onerror="this.src='https://via.placeholder.com/200x300/cccccc/000000?text=${encodeURIComponent(truyenTen)}'">
+                            <button onclick="removeFavorite(event, ${truyenId})"
+                                    class="absolute top-2 right-2 bg-red-500 text-white p-1.5 rounded-full hover:bg-red-600 transition opacity-0 group-hover:opacity-100">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                                </svg>
+                            </button>
+                        </div>
+                        <div class="p-3">
+                            <h3 class="text-sm font-bold line-clamp-2 h-10 group-hover:text-blue-600 transition">${truyenTen}</h3>
+                            <p class="text-xs text-gray-500 truncate mt-1">${tacGia}</p>
+                            <div class="flex items-center justify-between mt-2">
+                                <span class="text-xs text-gray-400">👁️ ${viewCount.toLocaleString()}</span>
+                                <span class="text-xs bg-red-100 text-red-600 px-2 py-0.5 rounded truncate ml-2">${theLoai}</span>
+                            </div>
+                        </div>
+                    </a>
+                `;
+            }).join('');
+        }
+
+        async function removeFavorite(event, truyenId) {
+            event.preventDefault();
+            event.stopPropagation();
+
+            if (!confirm('Bạn có chắc muốn xóa truyện này khỏi danh sách theo dõi?')) {
+                return;
+            }
+
+            try {
+                const token = localStorage.getItem('authToken');
+                const response = await fetch(`/api/favorites/${truyenId}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                if (response.ok) {
+                    favoritesData = favoritesData.filter(f => (f.truyen || {}).id !== truyenId);
+                    renderFavorites();
+                    showToast('Đã xóa khỏi danh sách theo dõi', 'success');
+                } else {
+                    throw new Error('Failed to remove favorite');
+                }
+            } catch (error) {
+                console.error('Error removing favorite:', error);
+                showToast('Không thể xóa truyện khỏi danh sách theo dõi', 'error');
+            }
+        }
+
+        function changeSort(sortValue) {
+            currentSort = sortValue;
+            renderFavorites();
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            if (container) {
+                const toast = document.createElement('div');
+                toast.className = `fixed bottom-5 right-5 ${type === 'success' ? 'bg-green-600' : 'bg-red-600'} text-white px-6 py-3 rounded-lg shadow-lg z-50 animate-bounce`;
+                toast.textContent = message;
+                document.body.appendChild(toast);
+                setTimeout(() => toast.remove(), 3000);
+            } else {
+                alert(message);
+            }
+        }
+    </script>
+
+    <div id="toast-container" class="fixed top-5 right-5 z-[100] space-y-3 pointer-events-none"></div>
+}

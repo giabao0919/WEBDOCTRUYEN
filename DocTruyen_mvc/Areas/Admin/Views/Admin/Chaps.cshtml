@@ -1,0 +1,672 @@
+@{
+    ViewData["Title"] = "Quản lý Chương";
+}
+
+<div class="mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <h2 class="text-2xl font-bold border-l-4 border-green-500 pl-3">Quản lý Chương Truyện</h2>
+    
+    <div class="flex flex-col sm:flex-row items-start sm:items-center gap-2">
+        <label class="font-medium text-gray-700 whitespace-nowrap">Chọn truyện:</label>
+        <div class="relative w-full sm:w-80 group">
+            <div class="flex gap-1">
+                <div class="relative flex-1">
+                    <input type="text" id="truyenSearch" placeholder="Tìm tên truyện..." 
+                           class="w-full border border-gray-300 rounded-l-lg px-4 py-2 outline-none focus:border-green-500 transition shadow-sm"
+                           onfocus="showDropdown()" oninput="filterTruyens()">
+                    <input type="hidden" id="truyenSelect">
+                    <div id="truyenDropdown" class="absolute left-0 right-0 top-full mt-1 bg-white border border-gray-200 rounded-lg shadow-xl z-[100] hidden max-h-80 overflow-y-auto">
+                        <div id="truyenList" class="p-1"></div>
+                    </div>
+                </div>
+                <!-- Sort Button -->
+                <button onclick="toggleSort()" class="bg-gray-100 border border-gray-300 border-l-0 rounded-r-lg px-3 py-2 hover:bg-gray-200 transition text-gray-600 flex items-center gap-1 shadow-sm" title="Sắp xếp">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M3 4h13M3 8h9m-9 4h6m4 0l4-4m0 0l4 4m-4-4v12"></path></svg>
+                    <span id="sortLabel" class="text-xs font-bold">A-Z</span>
+                </button>
+            </div>
+            <!-- Clear Button inside input -->
+            <button onclick="clearSelect()" id="clearBtn" class="absolute right-14 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 hidden p-1">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+        </div>
+    </div>
+</div>
+
+<div id="actionContainer" class="mb-4 hidden flex justify-between items-center">
+    <button onclick="openModal()" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg shadow-sm font-medium transition flex items-center">
+        <svg class="w-5 h-5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path></svg>
+        Thêm Chương Mới
+    </button>
+
+    <button id="btnBulkDelete" onclick="bulkDelete()" class="hidden bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg text-sm font-medium transition shadow-sm flex items-center whitespace-nowrap">
+        <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+        Xóa đã chọn (<span id="selectedCount">0</span>)
+    </button>
+</div>
+
+<!-- Table -->
+<div class="bg-white rounded-lg shadow-sm border border-gray-100 overflow-hidden">
+    <table class="w-full text-left border-collapse">
+        <thead>
+            <tr class="bg-gray-50 border-b border-gray-200 text-gray-500 text-sm uppercase tracking-wider">
+                <th class="p-4 w-10">
+                    <input type="checkbox" id="selectAll" onchange="toggleSelectAll(this)" class="w-4 h-4 rounded border-gray-300 text-green-600 focus:ring-green-500">
+                </th>
+                <th class="p-4 font-medium w-16">ID</th>
+                <th class="p-4 font-medium w-24">Số Chương</th>
+                <th class="p-4 font-medium w-1/2">Tiêu Đề</th>
+                <th class="p-4 font-medium w-20">Giá (Coin)</th>
+                <th class="p-4 font-medium">Ngày Đăng</th>
+                <th class="p-4 font-medium text-right">Thao Tác</th>
+            </tr>
+        </thead>
+        <tbody id="tableBody" class="divide-y divide-gray-100">
+            <tr><td colspan="5" class="p-8 text-center text-gray-500">Vui lòng chọn truyện ở trên để xem danh sách chương.</td></tr>
+        </tbody>
+    </table>
+</div>
+
+<div id="chapModal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center">
+    <div class="bg-white w-full max-w-4xl rounded-xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+        <div class="p-4 border-b border-gray-100 flex justify-between items-center bg-gray-50">
+            <h3 class="font-bold text-lg" id="modalTitle">Thêm Chương</h3>
+            <button onclick="closeModal()" class="text-gray-400 hover:text-red-500">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+        </div>
+        
+        <!-- Tabs -->
+        <div class="flex border-b border-gray-100 bg-gray-50 px-6">
+            <button onclick="switchTab('edit')" id="tab-edit" class="px-4 py-2 border-b-2 border-green-600 text-green-600 font-bold text-sm transition-all duration-200 focus:outline-none">Biên tập</button>
+            <button onclick="switchTab('preview')" id="tab-preview" class="px-4 py-2 border-b-2 border-transparent text-gray-500 hover:text-gray-700 font-medium text-sm transition-all duration-200 focus:outline-none flex items-center gap-1.5">
+                Xem trước
+                <span id="preview-badge" class="hidden h-2 w-2 bg-green-500 rounded-full"></span>
+            </button>
+        </div>
+
+        <div id="edit-pane" class="p-6 overflow-y-auto flex-1">
+            <form id="chapForm" class="space-y-4">
+                <input type="hidden" id="chapId">
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Số Chương *</label>
+                        <input type="number" step="any" id="so_chap" required class="w-full border border-gray-300 rounded-lg px-3 py-2 outline-none focus:border-green-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Tiêu Đề</label>
+                        <input type="text" id="tieude" class="w-full border border-gray-300 rounded-lg px-3 py-2 outline-none focus:border-green-500">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Giá tiền (Coin - 0 là miễn phí)</label>
+                    <input type="number" id="price" value="0" min="0" class="w-1/3 border border-gray-300 rounded-lg px-3 py-2 outline-none focus:border-green-500 mb-3">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Nội Dung *</label>
+                    
+                    <!-- Chapter Images Upload Zone -->
+                    <div id="chap-upload-zone" class="mb-2 border-2 border-dashed border-gray-300 rounded-lg p-4 text-center cursor-pointer hover:border-green-500 hover:bg-green-50 transition group bg-white">
+                        <div class="flex flex-col items-center justify-center space-y-1">
+                            <svg class="w-6 h-6 text-gray-400 group-hover:text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                            </svg>
+                            <span class="text-xs text-gray-500 group-hover:text-green-600 font-medium">Kéo thả hoặc Dán nhiều ảnh vào đây để chèn vào nội dung</span>
+                            <span class="text-[10px] text-gray-400 italic">(Ảnh sẽ được tự động lưu vào thư mục riêng của truyện này)</span>
+                        </div>
+                    </div>
+
+                    <textarea id="noidung" rows="15" required 
+                              oninput="updateLivePreview()"
+                              class="w-full border border-gray-300 rounded-lg px-3 py-2 outline-none focus:border-green-500 font-mono text-sm placeholder:text-gray-300" 
+                              placeholder="Chèn link ảnh hoặc nội dung chữ tại đây..."></textarea>
+                </div>
+            </form>
+        </div>
+
+        <!-- Preview Pane -->
+        <div id="preview-pane" class="p-0 overflow-y-auto flex-1 hidden bg-black/5">
+            <div id="live-preview-content" class="max-w-2xl mx-auto bg-white min-h-full shadow-inner">
+                <div class="p-20 text-center text-gray-400">
+                    Chưa có nội dung để xem trước
+                </div>
+            </div>
+        </div>
+        <div class="p-4 border-t border-gray-100 bg-gray-50 flex justify-end space-x-2">
+            <button onclick="closeModal()" class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition font-medium">Hủy</button>
+            <button onclick="saveChap()" class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition font-medium">Lưu Lại</button>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    let allTruyens = [];
+    let currentSort = 'az'; // az, za, id_desc, id_asc
+    let pendingUploadImages = []; // Track images for rollback
+    let selectedIds = new Set();
+
+    async function loadTruyens() {
+        try {
+            const res = await fetch('/api/truyen?page=1&pageSize=1000');
+            const data = await res.json();
+            if(data.data) {
+                allTruyens = data.data;
+                renderDropdown();
+            }
+        } catch(e) { console.error(e); }
+    }
+
+    function renderDropdown() {
+        const list = document.getElementById('truyenList');
+        const searchTerm = document.getElementById('truyenSearch').value.toLowerCase();
+        
+        let filtered = allTruyens.filter(t => t.ten.toLowerCase().includes(searchTerm));
+        
+        // Sorting logic
+        if (currentSort === 'az') filtered.sort((a,b) => a.ten.localeCompare(b.ten));
+        else if (currentSort === 'za') filtered.sort((a,b) => b.ten.localeCompare(a.ten));
+        else if (currentSort === 'id_desc') filtered.sort((a,b) => b.id - a.id);
+        else if (currentSort === 'id_asc') filtered.sort((a,b) => a.id - b.id);
+
+        list.innerHTML = filtered.map(t => `
+            <div onclick="selectTruyen(${t.id}, '${t.ten.replace(/'/g, "\\'")}')" 
+                 class="px-3 py-2 hover:bg-green-50 cursor-pointer rounded-md transition flex items-center justify-between group">
+                <span class="text-gray-800 group-hover:text-green-700 font-medium">${t.ten}</span>
+                <span class="text-[10px] bg-gray-100 px-1.5 py-0.5 rounded text-gray-400 group-hover:bg-green-100 group-hover:text-green-600 transition">#${t.id}</span>
+            </div>
+        `).join('');
+
+        if (filtered.length === 0) {
+            list.innerHTML = `<div class="p-4 text-center text-gray-400 text-sm">Không tìm thấy truyện nào</div>`;
+        }
+    }
+
+    function showDropdown() {
+        document.getElementById('truyenDropdown').classList.remove('hidden');
+        renderDropdown();
+    }
+
+    function filterTruyens() {
+        renderDropdown();
+        document.getElementById('clearBtn').classList.toggle('hidden', !document.getElementById('truyenSearch').value);
+    }
+
+    function selectTruyen(id, ten) {
+        document.getElementById('truyenSelect').value = id;
+        document.getElementById('truyenSearch').value = ten;
+        document.getElementById('truyenDropdown').classList.add('hidden');
+        document.getElementById('clearBtn').classList.remove('hidden');
+        loadChaps();
+    }
+
+    function toggleSort() {
+        const modes = ['az', 'za', 'id_desc', 'id_asc'];
+        const labels = { 'az': 'A-Z', 'za': 'Z-A', 'id_desc': 'Mới nhất', 'id_asc': 'Cũ nhất' };
+        let idx = modes.indexOf(currentSort);
+        currentSort = modes[(idx + 1) % modes.length];
+        document.getElementById('sortLabel').innerText = labels[currentSort];
+        renderDropdown();
+    }
+
+    function clearSelect() {
+        document.getElementById('truyenSelect').value = '';
+        document.getElementById('truyenSearch').value = '';
+        document.getElementById('clearBtn').classList.add('hidden');
+        loadChaps();
+        renderDropdown();
+    }
+
+    // Close dropdown on click outside
+    document.addEventListener('click', (e) => {
+        const dropdown = document.getElementById('truyenDropdown');
+        const container = document.querySelector('.group');
+        if (!container.contains(e.target)) {
+            dropdown.classList.add('hidden');
+        }
+    });
+
+    async function loadChaps() {
+        const truyenId = document.getElementById('truyenSelect').value;
+        const tbody = document.getElementById('tableBody');
+        const btnContainer = document.getElementById('actionContainer');
+
+        if(!truyenId) {
+            tbody.innerHTML = `<tr><td colspan="5" class="p-8 text-center text-gray-500">Vui lòng chọn truyện ở trên để xem danh sách chương.</td></tr>`;
+            btnContainer.classList.add('hidden');
+            selectedIds.clear();
+            updateBulkDeleteButton();
+            return;
+        }
+
+        selectedIds.clear();
+        updateBulkDeleteButton();
+        const selectAll = document.getElementById('selectAll');
+        if (selectAll) selectAll.checked = false;
+
+        btnContainer.classList.remove('hidden');
+        tbody.innerHTML = `<tr><td colspan="5" class="p-8 text-center text-gray-400">Đang tải dữ liệu...</td></tr>`;
+
+        try {
+            const res = await apiFetch(`/api/truyen/${truyenId}/chaps`);
+            const chaps = await res.json();
+            
+            if(!chaps || !chaps.length) {
+                tbody.innerHTML = `<tr><td colspan="5" class="p-8 text-center text-gray-500">Truyện này chưa có chương nào.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = chaps.map(c => `
+                <tr class="hover:bg-gray-50 transition">
+                    <td class="p-4">
+                        <input type="checkbox" value="${c.id}" onchange="toggleSelect(${c.id}, this)" 
+                               ${selectedIds.has(c.id) ? 'checked' : ''}
+                               class="row-checkbox w-4 h-4 rounded border-gray-300 text-green-600 focus:ring-green-500">
+                    </td>
+                    <td class="p-4 text-sm text-gray-500">#${c.id}</td>
+                    <td class="p-4 font-bold text-gray-700">Chương ${c.soChap}</td>
+                    <td class="p-4 text-gray-800">${c.tieuDe || ''}</td>
+                    <td class="p-4">
+                        <span class="px-2 py-1 rounded text-xs font-bold ${c.giaTien > 0 ? 'bg-yellow-100 text-yellow-700' : 'bg-gray-100 text-gray-500'}">
+                            ${c.giaTien > 0 ? '💎 ' + c.giaTien : 'Miễn phí'}
+                        </span>
+                    </td>
+                    <td class="p-4 text-sm text-gray-500">${new Date(c.ngayDang).toLocaleDateString()}</td>
+                    <td class="p-4 text-right space-x-2">
+                        <button onclick="editChap(${c.id})" class="text-blue-500 hover:bg-blue-50 p-1.5 rounded transition"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg></button>
+                        <button onclick="deleteChap(${c.id})" class="text-red-500 hover:bg-red-50 p-1.5 rounded transition"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg></button>
+                    </td>
+                </tr>
+            `).join('');
+
+            // Set default new so_chap to length + 1
+            window.__nextChapId = chaps.length ? Math.max(...chaps.map(c=>c.soChap)) + 1 : 1;
+
+        } catch(e) {
+            tbody.innerHTML = `<tr><td colspan="5" class="p-8 text-center text-red-500">Lỗi tải chương</td></tr>`;
+        }
+    }
+
+    function toggleSelect(id, el) {
+        if (el.checked) selectedIds.add(id);
+        else selectedIds.delete(id);
+        updateBulkDeleteButton();
+    }
+
+    function toggleSelectAll(el) {
+        const checkboxes = document.querySelectorAll('.row-checkbox');
+        checkboxes.forEach(cb => {
+            cb.checked = el.checked;
+            const id = parseInt(cb.value);
+            if (el.checked) selectedIds.add(id);
+            else selectedIds.delete(id);
+        });
+        updateBulkDeleteButton();
+    }
+
+    function updateBulkDeleteButton() {
+        const btn = document.getElementById('btnBulkDelete');
+        const count = document.getElementById('selectedCount');
+        if (selectedIds.size > 0) {
+            btn.classList.remove('hidden');
+            count.innerText = selectedIds.size;
+        } else {
+            btn.classList.add('hidden');
+        }
+    }
+
+    async function bulkDelete() {
+        if (selectedIds.size === 0) return;
+        if (!confirm(`Xóa ${selectedIds.size} chương đã chọn? Thao tác này không thể hoàn tác!`)) return;
+
+        try {
+            const res = await apiFetch('/api/truyen/chaps/bulk-delete', {
+                method: 'POST',
+                body: JSON.stringify(Array.from(selectedIds))
+            });
+
+            if (res.ok) {
+                showToast(`Đã xóa ${selectedIds.size} chương thành công.`);
+                selectedIds.clear();
+                loadChaps();
+            } else {
+                const data = await res.json();
+                showToast(data.message || 'Lỗi khi xóa hàng loạt', 'error');
+            }
+        } catch (e) {
+            showToast('Lỗi kết nối server', 'error');
+        }
+    }
+
+    function openModal() {
+        document.getElementById('chapForm').reset();
+        document.getElementById('chapId').value = '';
+        document.getElementById('so_chap').value = window.__nextChapId || 1;
+        document.getElementById('price').value = 0;
+        document.getElementById('modalTitle').innerText = 'Thêm Chương Mới';
+        
+        pendingUploadImages = []; // Reset state
+        
+        // Reset tabs and preview
+        switchTab('edit');
+        updateLivePreview();
+        
+        document.getElementById('chapModal').classList.remove('hidden');
+    }
+
+    async function closeModal() {
+        if (pendingUploadImages.length > 0) {
+            try {
+                const token = localStorage.getItem('authToken');
+                await fetch('/api/upload/delete-images', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                    body: JSON.stringify(pendingUploadImages)
+                });
+            } catch (e) {
+                console.error("Lỗi khi xóa ảnh tạm:", e);
+            }
+            pendingUploadImages = [];
+        }
+        document.getElementById('noidung').value = '';
+        document.getElementById('chapModal').classList.add('hidden');
+    }
+
+    async function editChap(chapId) {
+        try {
+            const res = await apiFetch(`/api/truyen/chaps/${chapId}`);
+            const c = await res.json();
+            
+            document.getElementById('chapId').value = c.id;
+            document.getElementById('so_chap').value = c.soChap;
+            document.getElementById('tieude').value = c.tieuDe || '';
+            document.getElementById('noidung').value = c.noiDung || '';
+            document.getElementById('price').value = c.giaTien || 0;
+
+            document.getElementById('modalTitle').innerText = 'Sửa Chương #' + c.id;
+            
+            pendingUploadImages = []; // Reset on edit open
+
+            // Sync tabs and preview
+            switchTab('edit');
+            updateLivePreview();
+            
+            document.getElementById('chapModal').classList.remove('hidden');
+        } catch(e) { showToast('Không tải được chương', 'error'); }
+    }
+
+    async function saveChap() {
+        if(!document.getElementById('chapForm').checkValidity()) {
+            document.getElementById('chapForm').reportValidity();
+            return;
+        }
+
+        const truyenId = document.getElementById('truyenSelect').value;
+        const chapId = document.getElementById('chapId').value;
+        const noidungValue = document.getElementById('noidung').value;
+        
+        // Find which pending images were kept vs deleted by checking if their URL still exists in the textarea
+        const keptImages = [];
+        const discardedImages = [];
+        pendingUploadImages.forEach(url => {
+            if (noidungValue.includes(url)) keptImages.push(url);
+            else discardedImages.push(url);
+        });
+        
+        // Delete discarded images from server
+        if (discardedImages.length > 0) {
+            try {
+                await fetch('/api/upload/delete-images', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${localStorage.getItem('authToken')}` },
+                    body: JSON.stringify(discardedImages)
+                });
+            } catch(e) { console.error("Lỗi dọn rác ảnh:", e); }
+        }
+
+        const so_chap = parseFloat(document.getElementById('so_chap').value);
+        const price = parseInt(document.getElementById('price').value) || 0;
+
+        if (isNaN(so_chap)) {
+            showToast('Số chương không hợp lệ', 'error');
+            return;
+        }
+
+        const payload = {
+            SoChap: so_chap,
+            TieuDe: document.getElementById('tieude').value,
+            NoiDung: noidungValue,
+            GiaTien: price
+        };
+
+        const method = chapId ? 'PUT' : 'POST';
+        if (!chapId && !truyenId) {
+            showToast('Chưa chọn truyện', 'error');
+            return;
+        }
+        const url = chapId ? `/api/truyen/chaps/${chapId}` : `/api/truyen/${truyenId}/chaps`;
+
+        try {
+            console.log('📤 Sending Chap Payload:', payload);
+            const res = await apiFetch(url, { method, body: JSON.stringify(payload) });
+            console.log('📥 Response Status:', res.status);
+            
+            if(res.ok) {
+                pendingUploadImages = []; 
+                showToast(chapId ? 'Cập nhật thành công!' : 'Thêm thành công!');
+                closeModal();
+                loadChaps();
+            } else {
+                let msg = 'Có lỗi xảy ra';
+                try {
+                    const err = await res.json();
+                    if (err.errors) {
+                        msg = Object.values(err.errors).flat().join('; ');
+                    } else {
+                        msg = err.message || msg;
+                    }
+                } catch(parseErr) {
+                    msg = `Lỗi server (${res.status})`;
+                }
+                showToast(msg, 'error');
+                console.error('❌ Save failed:', msg);
+            }
+        } catch(e) {
+            console.error('❌ Network/System Error:', e);
+            showToast('Lỗi kết nối hoặc hệ thống: ' + e.message, 'error');
+        }
+    }
+
+    async function deleteChap(chapId) {
+        if(!confirm('Xóa chương này?')) return;
+        try {
+            const res = await apiFetch(`/api/truyen/chaps/${chapId}`, { method: 'DELETE' });
+            if(res.ok) {
+                showToast('Xóa thành công');
+                loadChaps();
+            } else { showToast('Lỗi khi xóa', 'error'); }
+        } catch(e) {}
+    }
+
+    // --- Organized Chapter Image Upload ---
+    const handleChapUpload = async (files) => {
+        if (!files || files.length === 0) return;
+        
+        const truyenId = document.getElementById('truyenSelect').value;
+        const truyenName = document.getElementById('truyenSearch').value;
+        const chapNumber = document.getElementById('so_chap').value;
+
+        if (!truyenId) {
+            showToast('Vui lòng chọn truyện trước khi tải ảnh!', 'warning');
+            return;
+        }
+        if (!chapNumber) {
+            showToast('Vui lòng nhập số chương trước khi tải ảnh!', 'warning');
+            return;
+        }
+
+        // Alphabetical sorting for files
+        const sortedFiles = Array.from(files).sort((a, b) => a.name.localeCompare(b.name, undefined, {numeric: true, sensitivity: 'base'}));
+
+        showToast(`Đang tải lên ${sortedFiles.length} ảnh...`, 'info');
+        const formData = new FormData();
+        sortedFiles.forEach(file => {
+            if (file.type.startsWith('image/')) {
+                formData.append('files', file);
+            }
+        });
+
+        if (formData.getAll('files').length === 0) return;
+
+        try {
+            const token = localStorage.getItem('authToken');
+            const url = `/api/upload/chapter-images?truyenId=${truyenId}&truyenName=${encodeURIComponent(truyenName)}&chapNumber=${encodeURIComponent(chapNumber)}`;
+            const res = await fetch(url, {
+                method: 'POST',
+                headers: { 'Authorization': `Bearer ${token}` },
+                body: formData
+            });
+            
+            if (res.ok) {
+                const data = await res.json();
+                const textarea = document.getElementById('noidung');
+                const urls = data.urls;
+                
+                pendingUploadImages.push(...urls); // Track successfully uploaded URLs
+                
+                // Append URLs sequentially (top to bottom)
+                let currentVal = textarea.value;
+                if (currentVal && !currentVal.endsWith('\n')) currentVal += '\n';
+                
+                const newUrls = urls.join('\n');
+                textarea.value = currentVal + newUrls + '\n';
+                
+                showToast(`Đã chèn ${urls.length} ảnh thành công!`);
+                textarea.scrollTop = textarea.scrollHeight;
+                updateLivePreview();
+            } else {
+                showToast('Lỗi khi tải ảnh lên', 'error');
+            }
+        } catch (err) {
+            showToast('Lỗi kết nối server', 'error');
+        }
+    };
+
+    function switchTab(tab) {
+        const editPane = document.getElementById('edit-pane');
+        const previewPane = document.getElementById('preview-pane');
+        const tabEdit = document.getElementById('tab-edit');
+        const tabPreview = document.getElementById('tab-preview');
+
+        if (tab === 'edit') {
+            editPane.classList.remove('hidden');
+            previewPane.classList.add('hidden');
+            tabEdit.classList.add('border-green-600', 'text-green-600', 'font-bold');
+            tabEdit.classList.remove('border-transparent', 'text-gray-500');
+            tabPreview.classList.remove('border-green-600', 'text-green-600', 'font-bold');
+            tabPreview.classList.add('border-transparent', 'text-gray-500');
+        } else {
+            editPane.classList.add('hidden');
+            previewPane.classList.remove('hidden');
+            tabPreview.classList.add('border-green-600', 'text-green-600', 'font-bold');
+            tabPreview.classList.remove('border-transparent', 'text-gray-500');
+            tabEdit.classList.remove('border-green-600', 'text-green-600', 'font-bold');
+            tabEdit.classList.add('border-transparent', 'text-gray-500');
+            updateLivePreview();
+        }
+    }
+
+    let previewTimeout;
+    function updateLivePreview() {
+        clearTimeout(previewTimeout);
+        previewTimeout = setTimeout(() => {
+            const content = document.getElementById('noidung').value;
+            const container = document.getElementById('live-preview-content');
+            const badge = document.getElementById('preview-badge');
+
+            if (!content.trim()) {
+                container.innerHTML = '<div class="p-20 text-center text-gray-400">Chưa có nội dung để xem trước</div>';
+                badge.classList.add('hidden');
+                return;
+            }
+
+            badge.classList.remove('hidden');
+            const lines = content.split('\n');
+            let html = '';
+            
+            lines.forEach(line => {
+                const trimmed = line.trim();
+                if (!trimmed) return;
+
+                const isImage = trimmed.startsWith('/') || trimmed.startsWith('http') || 
+                            trimmed.match(/\.(jpg|jpeg|png|gif|webp)$/i);
+                
+                if (isImage) {
+                    html += `<img src="${trimmed}" class="block w-full mx-auto" onerror="this.src='https://placehold.co/600x400?text=Lỗi+link+ảnh'">`;
+                } else {
+                    html += `<p class="p-4 leading-relaxed text-gray-800">${trimmed}</p>`;
+                }
+            });
+
+            container.innerHTML = html;
+        }, 300);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        loadTruyens();
+        
+        const uploadZone = document.getElementById('chap-upload-zone');
+        const noidung = document.getElementById('noidung');
+
+        if (uploadZone) {
+            uploadZone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                uploadZone.classList.add('border-green-500', 'bg-green-50/50');
+            });
+
+            uploadZone.addEventListener('dragleave', () => {
+                uploadZone.classList.remove('border-green-500', 'bg-green-50/50');
+            });
+
+            uploadZone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                uploadZone.classList.remove('border-green-500', 'bg-green-50/50');
+                handleChapUpload(e.dataTransfer.files);
+            });
+
+            uploadZone.addEventListener('paste', (e) => {
+                const items = (e.clipboardData || e.originalEvent.clipboardData).items;
+                const files = [];
+                for (let i = 0; i < items.length; i++) {
+                    if (items[i].type.indexOf("image") !== -1) {
+                        files.push(items[i].getAsFile());
+                    }
+                }
+                if (files.length > 0) {
+                    handleChapUpload(files);
+                }
+            });
+        }
+
+        // Global paste listener for the modal
+        document.addEventListener('paste', (e) => {
+            const modal = document.getElementById('chapModal');
+            if (modal && !modal.classList.contains('hidden')) {
+                // If not in a normal input, handle as a potential image paste for the chapter
+                if (e.target.tagName !== 'INPUT' && (e.target.id === 'noidung' || e.target.closest('#chapModal'))) {
+                    const items = (e.clipboardData || e.originalEvent.clipboardData).items;
+                    const files = [];
+                    for (let i = 0; i < items.length; i++) {
+                        if (items[i].type.indexOf("image") !== -1) {
+                            files.push(items[i].getAsFile());
+                        }
+                    }
+                    if (files.length > 0) {
+                        e.preventDefault();
+                        handleChapUpload(files);
+                    }
+                }
+            }
+        });
+    });
+</script>
+}

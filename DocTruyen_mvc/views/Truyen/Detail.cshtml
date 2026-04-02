@@ -1,0 +1,568 @@
+@model DocTruyen.Models.Truyen
+@{
+    ViewData["Title"] = $"{Model.Ten} - NetTruyen Clone";
+    Layout = "_Layout";
+}
+@{
+    var chaps = Model.Chaps?.OrderByDescending(c => c.SoChap).ToList() ?? new();
+    var theLoais = Model.TruyenLoais?.Select(tl => tl.Loai).ToList() ?? new();
+}
+
+<!-- Breadcrumb -->
+<div class="bg-white border-b py-2">
+    <div class="container mx-auto px-4 text-sm text-gray-500 flex gap-2">
+        <a href="/Home/Index" class="hover:text-blue-600">Trang chủ</a>
+        <span>/</span>
+        @foreach (var loai in theLoais.Take(1))
+        {
+            <a href="/Truyen/TheLoai/@loai?.Id" class="hover:text-blue-600">@loai?.Ten</a>
+            <span>/</span>
+        }
+        <span class="text-gray-800 font-medium truncate">@Html.Raw(Model.Ten)</span>
+    </div>
+</div>
+
+<main class="container mx-auto px-4 py-8">
+    <div class="flex flex-col lg:flex-row gap-8">
+
+        <!-- Nội dung chính -->
+        <div class="lg:w-3/4">
+
+            <!-- Thông tin truyện -->
+            <div class="bg-white rounded-xl shadow-md p-6 mb-6">
+                <div class="flex flex-col md:flex-row gap-6">
+                    <img src="@(string.IsNullOrEmpty(Model.Anh) ? "https://picsum.photos/200/300?random=" + Model.Id : Model.Anh)"
+                         alt="@Model.Ten"
+                         class="w-44 h-64 object-cover rounded-lg shadow-lg flex-shrink-0 mx-auto md:mx-0"
+                         onerror="this.src='https://via.placeholder.com/200x300/cccccc/000000?text=@Uri.EscapeDataString(Model.Ten ?? "Truyen")'">
+
+                    <div class="flex-1">
+                        <h1 class="text-2xl md:text-3xl font-black text-gray-900 mb-2">@Html.Raw(Model.Ten)</h1>
+
+                        <div class="space-y-2 text-sm text-gray-600 mb-4">
+                            <p class="flex items-center gap-2">
+                                <span class="font-semibold text-gray-700 w-24">Tác giả:</span>
+                                <span class="text-blue-600 font-medium">@(Model.TacGia?.Ten ?? "Đang cập nhật")</span>
+                            </p>
+                            <p class="flex items-center gap-2">
+                                <span class="font-semibold text-gray-700 w-24">Tình trạng:</span>
+                                <span class="px-3 py-1 rounded-full text-xs font-bold @(Model.TrangThai == 1 ? "bg-green-100 text-green-700" : "bg-orange-100 text-orange-700")">
+                                    @(Model.TrangThai == 1 ? "✅ Hoàn thành" : "🔄 Đang ra")
+                                </span>
+                            </p>
+                            <p class="flex items-center gap-2">
+                                <span class="font-semibold text-gray-700 w-24">Lượt xem:</span>
+                                <span class="font-medium">👁️ @Model.LuotXem.ToString("N0")</span>
+                            </p>
+                            <p class="flex items-center gap-2">
+                                <span class="font-semibold text-gray-700 w-24">Số chương:</span>
+                                <span class="font-medium">📖 @chaps.Count chương</span>
+                            </p>
+                            <div class="flex flex-wrap gap-2 items-center pt-1">
+                                <span class="font-semibold text-gray-700 w-24">Thể loại:</span>
+                                @foreach (var loai in theLoais)
+                                {
+                                    <a href="/Truyen/TheLoai/@loai?.Id"
+                                       class="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-xs font-semibold hover:bg-blue-600 hover:text-white transition">
+                                        @loai?.Ten
+                                    </a>
+                                }
+                            </div>
+                        </div>
+
+                        <!-- Nút hành động -->
+                        <div class="flex flex-wrap gap-3 mt-4">
+                            @if (chaps.Any())
+                            {
+                                <a href="/Truyen/DocChuong/@chaps.Last().Id"
+                                   class="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3 rounded-full font-bold shadow-lg transition flex items-center gap-2 active:scale-95">
+                                    <span class="text-lg">📖</span> Đọc từ đầu
+                                </a>
+                                <a href="/Truyen/DocChuong/@chaps.First().Id"
+                                   class="bg-rose-500 hover:bg-rose-600 text-white px-6 py-3 rounded-full font-bold shadow-lg transition flex items-center gap-2 active:scale-95">
+                                    <span class="text-lg">⚡</span> Chương mới nhất
+                                </a>
+                            }
+                            <button id="btn-follow"
+                                    onclick="toggleFollow(@Model.Id, '@Model.Ten')"
+                                    class="bg-amber-500 hover:bg-amber-600 text-white px-6 py-3 rounded-full font-bold shadow-lg transition flex items-center gap-2 active:scale-95">
+                                <span class="text-lg">💖</span> Theo dõi
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Mô tả -->
+                @if (!string.IsNullOrEmpty(Model.MoTa))
+                {
+                    <div class="mt-6 border-t pt-5">
+                        <h2 class="font-bold text-gray-800 mb-2 text-base uppercase">📜 Nội dung</h2>
+                        <div id="mota-content" class="text-gray-700 text-sm leading-relaxed line-clamp-4">
+                            @Model.MoTa
+                        </div>
+                        <button onclick="toggleMota()" id="mota-toggle" class="text-blue-600 text-sm mt-2 font-semibold hover:underline">
+                            Xem thêm ▼
+                        </button>
+                    </div>
+                }
+            </div>
+
+            <!-- Danh sách chương -->
+            <div class="bg-white rounded-xl shadow-md p-6">
+                <div class="flex items-center justify-between mb-4 border-b pb-3">
+                    <h2 class="text-xl font-bold text-gray-800">📋 Danh sách chương (@chaps.Count)</h2>
+                    <div class="flex gap-2">
+                        <button onclick="sortChaps('desc')" id="sort-desc" class="px-3 py-1 text-xs bg-blue-600 text-white rounded-full font-semibold">Mới nhất</button>
+                        <button onclick="sortChaps('asc')" id="sort-asc" class="px-3 py-1 text-xs bg-gray-100 text-gray-600 rounded-full font-semibold hover:bg-gray-200">Cũ nhất</button>
+                    </div>
+                </div>
+
+                @if (chaps.Any())
+                {
+                    <div id="chap-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-[480px] overflow-y-auto pr-1">
+                        @foreach (var chap in chaps)
+                        {
+                            <a href="/Truyen/DocChuong/@chap.Id"
+                               class="flex items-center justify-between px-4 py-2.5 rounded-lg hover:bg-blue-50 border border-gray-100 hover:border-blue-300 transition group">
+                                <div class="flex items-center gap-2">
+                                    <span class="text-sm font-medium text-gray-700 group-hover:text-blue-700">
+                                        Chương @chap.SoChap@(!string.IsNullOrEmpty(chap.TieuDe) ? " - " + chap.TieuDe : "")
+                                    </span>
+                                    @if (chap.GiaTien > 0)
+                                    {
+                                        <span class="bg-yellow-100 text-yellow-700 text-[10px] font-bold px-1.5 py-0.5 rounded flex items-center gap-1">
+                                            💎 @chap.GiaTien
+                                        </span>
+                                    }
+                                </div>
+                                <span class="text-xs text-gray-400 flex-shrink-0 ml-2">@chap.NgayDang.ToString("dd/MM")</span>
+                            </a>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="text-center py-12 text-gray-400">
+                        <span class="text-5xl">📭</span>
+                        <p class="mt-3 font-medium">Chưa có chương nào</p>
+                    </div>
+                }
+            </div>
+
+            <!-- Đánh giá -->
+            <div class="bg-white rounded-xl shadow-md p-6 mt-6">
+                <h2 class="text-xl font-bold text-gray-800 mb-4 flex items-center gap-2">⭐ Đánh giá</h2>
+                <!-- Average display -->
+                <div class="flex items-center gap-4 mb-5 pb-4 border-b">
+                    <div class="text-center">
+                        <p id="rating-avg" class="text-5xl font-black text-yellow-500">--</p>
+                        <p id="rating-stars-display" class="text-xl mt-1 text-yellow-400">☆☆☆☆☆</p>
+                        <p id="rating-count" class="text-xs text-gray-400 mt-1">0 lượt đánh giá</p>
+                    </div>
+                    <div class="flex-1">
+                        <p class="text-sm text-gray-600 mb-3">Đánh giá của bạn:</p>
+                        <div id="star-picker" class="flex gap-2 text-3xl cursor-pointer" onmouseleave="hoverStar(0)">
+                            @for (int s = 1; s <= 5; s++) {
+                                <span data-star="@s" onclick="selectStar(@s)" onmouseenter="hoverStar(@s)"
+                                      class="rating-star transition-transform hover:scale-125 select-none text-gray-300">★</span>
+                            }
+                        </div>
+                        <div id="rating-submit-area" class="hidden mt-3">
+                            <textarea id="review-text" rows="2" placeholder="Nhận xét (tuỳ chọn)..."
+                                      class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-400 resize-none"></textarea>
+                            <button onclick="submitRating()" class="mt-2 bg-yellow-500 hover:bg-yellow-600 text-white font-bold text-sm px-5 py-2 rounded-lg transition">
+                                Gửi đánh giá
+                            </button>
+                        </div>
+                        <p id="my-rating-text" class="text-xs text-gray-500 mt-2 hidden"></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bình luận -->
+            <div class="bg-white rounded-xl shadow-md p-6 mt-6">
+                <h2 class="text-xl font-bold text-gray-800 mb-4 flex items-center gap-2">💬 Bình luận</h2>
+                <!-- Post comment form -->
+                <div class="mb-5 pb-5 border-b">
+                    <textarea id="comment-content" rows="3" placeholder="Viết bình luận của bạn..."
+                              class="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 resize-none"></textarea>
+                    <div class="flex justify-between items-center mt-2">
+                        <p id="comment-login-msg" class="text-xs text-gray-400"><a href="/Auth/Login" class="text-blue-600 hover:underline">Đăng nhập</a> để bình luận</p>
+                        <button onclick="postComment(null)" class="bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm px-5 py-2 rounded-lg transition">
+                            Gửi
+                        </button>
+                    </div>
+                </div>
+                <div id="comments-list" class="space-y-4">
+                    <div class="text-center py-6 text-gray-400 animate-pulse text-sm">Đang tải bình luận...</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <aside class="lg:w-1/4 space-y-6">
+
+            <div class="bg-white rounded-xl shadow-md p-4">
+                <h2 class="font-bold text-lg mb-4 border-b pb-2 text-red-600 uppercase flex items-center">
+                    🔥 Top lượt xem
+                </h2>
+                <div class="space-y-3">
+                    @for (int i = 0; i < ViewBag.TopMonthly.Count; i++)
+                    {
+                        var top = ViewBag.TopMonthly[i];
+                        <a href="/Truyen/Detail/@top.Id" class="flex items-center gap-3 group cursor-pointer hover:bg-gray-50 p-1.5 rounded-lg transition">
+                            <span class="text-2xl font-black text-blue-600 w-6 text-center">@((i + 1))</span>
+                            <div>
+                                <p class="text-sm font-bold group-hover:text-blue-600 transition line-clamp-1">@top.Ten</p>
+                                <p class="text-[11px] text-gray-400">@top.LuotXem lượt xem</p>
+                            </div>
+                        </a>
+                    }
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-md p-4 sticky top-24">
+                <h2 class="font-bold text-lg mb-4 border-b pb-2 uppercase">🏷️ Thể loại</h2>
+                <div class="flex flex-wrap gap-2">
+                    @if (ViewBag.TheLoai != null)
+                    {
+                        foreach (var loai in ViewBag.TheLoai)
+                        {
+                            <a href="/Truyen/TheLoai/@loai.Id" class="bg-gray-100 px-3 py-1.5 text-xs rounded-md hover:bg-blue-600 hover:text-white transition font-medium">@loai.Ten</a>
+                        }
+                    }
+                </div>
+            </div>
+        </aside>
+    </div>
+</main>
+
+<div id="toast-container" class="fixed top-5 right-5 z-[100] space-y-3 pointer-events-none"></div>
+
+<script>
+    // Toast notification
+    function showToast(msg, type = 'success') {
+        const c = document.getElementById('toast-container');
+        const t = document.createElement('div');
+        t.className = `${type === 'success' ? 'bg-green-500' : 'bg-red-500'} text-white px-5 py-3 rounded-xl shadow-xl flex items-center gap-2 pointer-events-auto`;
+        t.innerHTML = `<span>${type === 'success' ? '✅' : '❌'}</span><span class="text-sm font-medium">${msg}</span>`;
+        c.appendChild(t);
+        setTimeout(() => t.remove(), 3000);
+    }
+
+    // Toggle mô tả
+    function toggleMota() {
+        const el = document.getElementById('mota-content');
+        const btn = document.getElementById('mota-toggle');
+        el.classList.toggle('line-clamp-4');
+        btn.textContent = el.classList.contains('line-clamp-4') ? 'Xem thêm ▼' : 'Thu gọn ▲';
+    }
+
+    // Toggle follow/unfollow
+    async function toggleFollow(truyenId, truyenName) {
+        const btn = document.getElementById('btn-follow');
+        const isFollowing = btn.classList.contains('following');
+
+        try {
+            const response = await fetch(isFollowing ? `/api/favorites/${truyenId}` : '/api/favorites', {
+                method: isFollowing ? 'DELETE' : 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${getToken()}`
+                },
+                body: isFollowing ? null : JSON.stringify({ truyenId: truyenId })
+            });
+
+            if (response.ok) {
+                const result = await response.json();
+                if (isFollowing) {
+                    // Unfollowed
+                    btn.classList.remove('following', 'bg-rose-500');
+                    btn.classList.add('bg-amber-500');
+                    btn.innerHTML = '<span class="text-lg">💖</span> Theo dõi';
+                    showToast(`Đã bỏ theo dõi "${truyenName}"`, 'success');
+                } else {
+                    // Followed
+                    btn.classList.add('following', 'bg-rose-500');
+                    btn.classList.remove('bg-amber-500');
+                    btn.innerHTML = '<span class="text-lg">❤️</span> Đang theo dõi';
+                    if (window.resetFavoritesPreview) window.resetFavoritesPreview();
+                    showToast(`Đã theo dõi "${truyenName}"`, 'success');
+                }
+            } else if (response.status === 401) {
+                showToast('Vui lòng đăng nhập để theo dõi truyện', 'error');
+                setTimeout(() => window.location.href = '/Auth/Login', 2000);
+            } else {
+                const error = await response.json();
+                showToast(error.message || 'Có lỗi xảy ra', 'error');
+            }
+        } catch (error) {
+            console.error('Error toggling follow:', error);
+            showToast('Lỗi kết nối server', 'error');
+        }
+    }
+
+    // Check if user is following this story on page load
+    async function checkFollowStatus(truyenId) {
+        try {
+            const response = await fetch('/api/favorites', {
+                method: 'GET',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${getToken()}`
+                }
+            });
+
+            if (response.ok) {
+                const favorites = await response.json();
+                const isFollowing = Array.isArray(favorites) ? favorites.some(fav => (fav.truyenId || fav.TruyenId) === truyenId) : false;
+
+                const btn = document.getElementById('btn-follow');
+                if (isFollowing) {
+                    btn.classList.add('following', 'bg-rose-500');
+                    btn.classList.remove('bg-amber-500');
+                    btn.innerHTML = '<span class="text-lg">❤️</span> Đang theo dõi';
+                }
+            }
+        } catch (error) {
+            console.error('Error checking follow status:', error);
+        }
+    }
+
+    function getToken() {
+        return localStorage.getItem('authToken') || '';
+    }
+
+    // Initialize on page load
+    document.addEventListener('DOMContentLoaded', function() {
+        const truyenId = @Model.Id;
+        checkFollowStatus(truyenId);
+
+        // Touch history so it appears at the top of history
+        fetch(`/api/history/touch/${truyenId}`, {
+            method: 'POST',
+            headers: {
+                'Authorization': `Bearer ${getToken()}`
+            }
+        }).then(() => {
+            if (window.resetHistoryPreview) window.resetHistoryPreview();
+        }).catch(err => console.error('Error touching history:', err));
+
+        // Load ratings + comments
+        loadRating(truyenId);
+        loadMyRating(truyenId);
+        loadComments(truyenId);
+
+        if (getToken()) {
+            document.getElementById('comment-login-msg').textContent = '';
+        }
+    });
+
+    // Sắp xếp chương
+    function sortChaps(order) {
+        const list = document.getElementById('chap-list');
+        if (!list) return;
+        const items = Array.from(list.children);
+        items.sort((a, b) => {
+            const na = parseFloat(a.querySelector('span')?.textContent?.match(/[\d.]+/)?.[0] || 0);
+            const nb = parseFloat(b.querySelector('span')?.textContent?.match(/[\d.]+/)?.[0] || 0);
+            return order === 'asc' ? na - nb : nb - na;
+        });
+        items.forEach(i => list.appendChild(i));
+        document.getElementById('sort-asc').className = 'px-3 py-1 text-xs rounded-full font-semibold ' + (order === 'asc' ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200');
+        document.getElementById('sort-desc').className = 'px-3 py-1 text-xs rounded-full font-semibold ' + (order === 'desc' ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200');
+    }
+
+    // ===== RATINGS =====
+    let selectedStar = 0;
+
+    async function loadRating(truyenId) {
+        try {
+            const res = await fetch(`/api/ratings/${truyenId}`);
+            if (res.ok) {
+                const data = await res.json();
+                document.getElementById('rating-avg').textContent = data.average > 0 ? data.average.toFixed(1) : '--';
+                document.getElementById('rating-count').textContent = `${data.count} lượt đánh giá`;
+                const filled = Math.round(data.average);
+                document.getElementById('rating-stars-display').textContent = '★'.repeat(filled) + '☆'.repeat(5 - filled);
+            }
+        } catch(e) {}
+    }
+
+    async function loadMyRating(truyenId) {
+        if (!getToken()) return;
+        try {
+            const res = await fetch(`/api/ratings/my/${truyenId}`, { headers: { 'Authorization': `Bearer ${getToken()}` } });
+            if (res.ok) {
+                const data = await res.json();
+                if (data.star > 0) {
+                    selectedStar = data.star;
+                    renderStarPicker(data.star, data.star);
+                    document.getElementById('my-rating-text').textContent = `Bạn đã đánh giá ${data.star} ⭐`;
+                    document.getElementById('my-rating-text').classList.remove('hidden');
+                    if (data.reviewText) document.getElementById('review-text').value = data.reviewText;
+                    document.getElementById('rating-submit-area').classList.remove('hidden');
+                }
+            }
+        } catch(e) {}
+    }
+
+    function renderStarPicker(hover, selected) {
+        document.querySelectorAll('.rating-star').forEach(star => {
+            const s = parseInt(star.dataset.star);
+            star.style.color = s <= (hover || selected) ? '#f59e0b' : '#d1d5db';
+        });
+    }
+
+    function hoverStar(s) { renderStarPicker(s, selectedStar); }
+
+    function selectStar(s) {
+        selectedStar = s;
+        renderStarPicker(s, s);
+        document.getElementById('rating-submit-area').classList.remove('hidden');
+    }
+
+    async function submitRating() {
+        if (!selectedStar) return;
+        if (!getToken()) { showToast('Vui lòng đăng nhập để đánh giá', 'error'); return; }
+        const truyenId = @Model.Id;
+        const reviewText = document.getElementById('review-text').value.trim();
+        try {
+            const res = await fetch('/api/ratings', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${getToken()}` },
+                body: JSON.stringify({ truyenId, star: selectedStar, reviewText })
+            });
+            if (res.ok) {
+                const data = await res.json();
+                document.getElementById('rating-avg').textContent = data.average.toFixed(1);
+                document.getElementById('rating-count').textContent = `${data.count} lượt đánh giá`;
+                const filled = Math.round(data.average);
+                document.getElementById('rating-stars-display').textContent = '★'.repeat(filled) + '☆'.repeat(5 - filled);
+                document.getElementById('my-rating-text').textContent = `Bạn đã đánh giá ${selectedStar} ⭐`;
+                document.getElementById('my-rating-text').classList.remove('hidden');
+                showToast('Đánh giá thành công!', 'success');
+            } else {
+                const err = await res.json();
+                showToast(err.message || 'Lỗi đánh giá', 'error');
+            }
+        } catch(e) { showToast('Lỗi kết nối', 'error'); }
+    }
+
+    // ===== COMMENTS =====
+    let replyingToId = null;
+
+    async function loadComments(truyenId) {
+        try {
+            const res = await fetch(`/api/comments?truyenId=${truyenId}`);
+            const comments = await res.json();
+            renderComments(comments);
+        } catch(e) {
+            document.getElementById('comments-list').innerHTML = '<p class="text-sm text-gray-400 text-center py-4">Không thể tải bình luận</p>';
+        }
+    }
+
+    function renderComments(comments) {
+        const el = document.getElementById('comments-list');
+        if (!comments.length) {
+            el.innerHTML = '<p class="text-sm text-gray-400 text-center py-6">Chưa có bình luận nào. Hãy là người đầu tiên!</p>';
+            return;
+        }
+        el.innerHTML = comments.map(c => renderComment(c, false)).join('');
+    }
+
+    function renderComment(c, isReply) {
+        const truyenId = @Model.Id;
+        const replies = (c.replies || []).map(r => renderComment(r, true)).join('');
+        return `
+        <div id="cmt-${c.id}" class="${isReply ? 'ml-10 border-l-2 border-blue-100 pl-4' : ''} group">
+            <div class="flex gap-3 items-start">
+                <div class="w-8 h-8 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white font-bold text-xs flex-shrink-0 mt-0.5">
+                    ${(c.userName || 'A').charAt(0).toUpperCase()}
+                </div>
+                <div class="flex-1 bg-gray-50 rounded-xl px-4 py-3">
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                        <span class="font-semibold text-sm text-gray-800">${c.userName || 'Ẩn danh'}</span>
+                        <span class="text-xs text-gray-400">${new Date(c.taoLuc).toLocaleString('vi-VN')}</span>
+                    </div>
+                    <p class="text-sm text-gray-700 leading-relaxed">${escapeHtml(c.content)}</p>
+                    <div class="flex gap-3 mt-2">
+                        ${!isReply ? `<button onclick="startReply(${c.id}, '${escapeHtml(c.userName || '')}')" class="text-xs text-blue-500 hover:text-blue-700 font-medium">↩ Trả lời</button>` : ''}
+                        <button onclick="deleteComment(${c.id}, ${truyenId})" class="text-xs text-red-400 hover:text-red-600 font-medium hidden group-hover:inline">🗑 Xóa</button>
+                    </div>
+                    ${c.id === replyingToId ? `
+                    <div class="mt-3" id="reply-form-${c.id}">
+                        <textarea id="reply-content-${c.id}" rows="2" placeholder="Trả lời ${escapeHtml(c.userName || '')}..."
+                                  class="w-full border border-blue-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 resize-none"></textarea>
+                        <div class="flex gap-2 mt-1 justify-end">
+                            <button onclick="cancelReply()" class="text-xs text-gray-500 hover:text-gray-700 px-3 py-1 border rounded-lg">Hủy</button>
+                            <button onclick="postComment(${c.id})" class="text-xs bg-blue-600 hover:bg-blue-700 text-white font-bold px-3 py-1 rounded-lg">Gửi</button>
+                        </div>
+                    </div>` : ''}
+                </div>
+            </div>
+            ${replies ? `<div class="mt-3 space-y-3">${replies}</div>` : ''}
+        </div>`;
+    }
+
+    function escapeHtml(str) {
+        return (str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    function startReply(commentId, userName) {
+        replyingToId = commentId;
+        const truyenId = @Model.Id;
+        loadComments(truyenId);
+        setTimeout(() => {
+            const el = document.getElementById(`reply-content-${commentId}`);
+            if (el) el.focus();
+        }, 100);
+    }
+
+    function cancelReply() {
+        replyingToId = null;
+        loadComments(@Model.Id);
+    }
+
+    async function postComment(parentId) {
+        if (!getToken()) { showToast('Vui lòng đăng nhập để bình luận', 'error'); return; }
+        const truyenId = @Model.Id;
+        const contentEl = parentId
+            ? document.getElementById(`reply-content-${parentId}`)
+            : document.getElementById('comment-content');
+        const content = contentEl?.value?.trim();
+        if (!content) { showToast('Vui lòng nhập nội dung bình luận', 'error'); return; }
+
+        try {
+            const res = await fetch('/api/comments', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${getToken()}` },
+                body: JSON.stringify({ truyenId, content, parentCommentId: parentId || null })
+            });
+            if (res.ok) {
+                if (contentEl) contentEl.value = '';
+                replyingToId = null;
+                showToast('Đã đăng bình luận!', 'success');
+                loadComments(truyenId);
+            } else {
+                const err = await res.json();
+                showToast(err.message || 'Lỗi đăng bình luận', 'error');
+            }
+        } catch(e) { showToast('Lỗi kết nối', 'error'); }
+    }
+
+    async function deleteComment(id, truyenId) {
+        if (!confirm('Xóa bình luận này?')) return;
+        try {
+            const res = await fetch(`/api/comments/${id}`, {
+                method: 'DELETE',
+                headers: { 'Authorization': `Bearer ${getToken()}` }
+            });
+            if (res.ok) { showToast('Đã xóa bình luận', 'success'); loadComments(truyenId); }
+            else { showToast('Không thể xóa bình luận', 'error'); }
+        } catch(e) { showToast('Lỗi kết nối', 'error'); }
+    }
+
+    // Auth header is managed by _Layout.cshtml - no duplication needed
+</script>
+

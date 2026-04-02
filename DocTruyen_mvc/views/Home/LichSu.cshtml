@@ -1,0 +1,291 @@
+@{
+    ViewData["Title"] = "Lịch sử đọc - NetTruyen Clone";
+    Layout = "_Layout";
+}
+<meta charset="UTF-8">
+<header class="bg-gray-100 py-4 border-b">
+    <div class="container mx-auto px-4">
+        <h1 class="text-2xl font-bold text-gray-800">Lịch sử đọc</h1>
+        <p class="text-gray-600 mt-1">Các truyện bạn đã đọc gần đây</p>
+    </div>
+</header>
+
+<!-- Breadcrumb -->
+<div class="bg-white border-b py-2">
+    <div class="container mx-auto px-4 text-sm text-gray-500 flex gap-2">
+        <a href="/Home/Index" class="hover:text-blue-600">Trang chủ</a>
+        <span>/</span>
+        <span class="text-gray-800 font-medium">Lịch sử đọc</span>
+    </div>
+</div>
+
+<main class="container mx-auto px-4 py-8">
+    <!-- Loading State -->
+    <div id="loading" class="text-center py-16">
+        <div class="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+        <p class="mt-4 text-gray-600">Đang tải lịch sử đọc...</p>
+    </div>
+
+    <!-- History Content -->
+    <div id="historyContent" class="hidden">
+        <div class="flex items-center justify-between mb-6">
+            <div>
+                <h2 class="text-xl font-bold text-gray-800 flex items-center gap-2">
+                    <span class="text-2xl">📖</span>
+                    Lịch sử đọc gần đây
+                </h2>
+                <p id="historyCount" class="text-sm text-gray-600 mt-1">0 truyện đã đọc</p>
+            </div>
+            <div class="flex gap-3">
+                <select id="sortSelect" class="border border-gray-300 rounded px-3 py-2 text-sm" onchange="loadHistory()">
+                    <option value="newest">Mới đọc nhất</option>
+                    <option value="oldest">Cũ nhất</option>
+                    <option value="title">Theo tên A-Z</option>
+                </select>
+                <button onclick="clearHistory()" class="bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600 transition flex items-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                    </svg>
+                    Xóa lịch sử
+                </button>
+            </div>
+        </div>
+
+        <div id="historyGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <!-- History items will be loaded here -->
+        </div>
+    </div>
+
+    <!-- Empty State -->
+    <div id="emptyState" class="hidden text-center py-16">
+        <div class="text-6xl mb-4">📚</div>
+        <h3 class="text-xl font-bold text-gray-600 mb-2">Chưa có lịch sử đọc</h3>
+        <p class="text-gray-500 mb-6">Bạn chưa đọc truyện nào. Hãy bắt đầu khám phá các bộ truyện hay!</p>
+        <a href="/Home/Index" class="inline-block bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition">
+            Khám phá truyện
+        </a>
+    </div>
+</main>
+
+@section Scripts {
+    <script>
+        let historyData = [];
+
+        // Load history on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadHistory();
+        });
+
+        async function loadHistory() {
+            const loading = document.getElementById('loading');
+            const content = document.getElementById('historyContent');
+            const empty = document.getElementById('emptyState');
+
+            try {
+                const token = getToken();
+                if (!token) {
+                    window.location.href = '/Auth/Login';
+                    return;
+                }
+
+                // Add a timeout to the fetch call
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 10000); // 10s timeout
+
+                const response = await fetch('/api/history', {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    signal: controller.signal
+                });
+                clearTimeout(timeoutId);
+
+                if (response.ok) {
+                    const data = await response.json();
+                    // Unified data handling - API now returns camelCase
+                    historyData = Array.isArray(data) ? data : (data.value || []);
+                    sortHistory();
+                    renderHistory();
+                } else if (response.status === 401) {
+                    showToast('Phiên đăng nhập đã hết hạn', 'error');
+                    setTimeout(() => window.location.href = '/Auth/Login', 2000);
+                } else {
+                    const error = await response.json().catch(() => ({}));
+                    showToast(error.message || 'Không thể tải lịch sử đọc', 'error');
+                    historyData = [];
+                    renderHistory();
+                }
+            } catch (error) {
+                console.error('Error loading history:', error);
+                const errorMessage = error.name === 'AbortError' ? 'Yêu cầu quá hạn (timeout)' : 'Không thể tải lịch sử đọc';
+                showToast(errorMessage, 'error');
+                historyData = [];
+                renderHistory();
+            } finally {
+                if (loading) loading.classList.add('hidden');
+                // Only show content if we have data or empty state is handled
+                if (historyData.length > 0) {
+                    if (content) content.classList.remove('hidden');
+                    if (empty) empty.classList.add('hidden');
+                } else {
+                    if (content) content.classList.add('hidden');
+                    if (empty) empty.classList.remove('hidden');
+                }
+            }
+        }
+
+        function sortHistory() {
+            const sortBy = document.getElementById('sortSelect')?.value || 'newest';
+
+            switch (sortBy) {
+                case 'newest':
+                    historyData.sort((a, b) => new Date(b.lastReadAt) - new Date(a.lastReadAt));
+                    break;
+                case 'oldest':
+                    historyData.sort((a, b) => new Date(a.lastReadAt) - new Date(b.lastReadAt));
+                    break;
+                case 'title':
+                    historyData.sort((a, b) => {
+                        const tA = a.truyen || {};
+                        const tB = b.truyen || {};
+                        return (tA.ten || '').localeCompare(tB.ten || '');
+                    });
+                    break;
+            }
+        }
+
+        function renderHistory() {
+            const grid = document.getElementById('historyGrid');
+            const count = document.getElementById('historyCount');
+            const content = document.getElementById('historyContent');
+            const empty = document.getElementById('emptyState');
+
+            if (!grid) return;
+
+            if (historyData.length === 0) {
+                if (content) content.classList.add('hidden');
+                if (empty) empty.classList.remove('hidden');
+                return;
+            }
+
+            if (content) content.classList.remove('hidden');
+            if (empty) empty.classList.add('hidden');
+            if (count) count.textContent = `${historyData.length} truyện đã đọc`;
+
+            grid.innerHTML = historyData.map(item => {
+                const truyen = item.truyen || {};
+                const chap = item.chap || {};
+                const truyenId = item.truyenId;
+                const truyenTen = truyen.ten || 'Truyện không xác định';
+                const anh = truyen.anh || `https://via.placeholder.com/200x300/cccccc/000000?text=${encodeURIComponent(truyenTen)}`;
+                const chapTieude = chap.tieude || `Chương ${chap.so_chap || '?'}`;
+                const lastRead = item.lastReadAt ? new Date(item.lastReadAt).toLocaleString('vi-VN') : 'Không rõ thời gian';
+
+                return `
+                <div class="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-xl transition-all duration-200">
+                    <div class="flex">
+                        <div class="w-24 h-32 flex-shrink-0">
+                            <img src="${anh}" alt="${truyenTen}" class="w-full h-full object-cover" 
+                                 onerror="this.src='https://via.placeholder.com/200x300/cccccc/000000?text=${encodeURIComponent(truyenTen)}'">
+                        </div>
+                        <div class="flex-1 p-4">
+                            <h3 class="font-bold text-sm line-clamp-2 hover:text-blue-600 transition">
+                                <a href="/Truyen/Detail/${truyenId}">${truyenTen}</a>
+                            </h3>
+                            <p class="text-xs text-gray-500 mt-1">
+                                Đọc đến: <span class="font-medium">${chapTieude}</span>
+                            </p>
+                            <p class="text-xs text-gray-400 mt-1">
+                                ${lastRead}
+                            </p>
+                            <div class="flex items-center justify-between mt-3">
+                                <a href="/Truyen/DocChuong/${item.chapId}"
+                                   class="bg-blue-600 text-white px-3 py-1 rounded text-xs hover:bg-blue-700 transition">
+                                    Đọc tiếp
+                                </a>
+                                <button onclick="removeFromHistory(${item.truyenId})"
+                                        class="text-red-500 hover:text-red-700 text-xs">
+                                    Xóa
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        async function removeFromHistory(truyenId) {
+            if (!confirm('Xóa truyện này khỏi lịch sử đọc?')) return;
+
+            try {
+                const response = await fetch(`/api/history/${truyenId}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${getToken()}`
+                    }
+                });
+
+                if (response.ok) {
+                    showToast('Đã xóa khỏi lịch sử đọc', 'success');
+                    historyData = historyData.filter(item => item.truyenId !== truyenId);
+                    renderHistory();
+                } else {
+                    const error = await response.json().catch(() => ({}));
+                    showToast(error.message || 'Không thể xóa', 'error');
+                }
+            } catch (error) {
+                console.error('Error removing from history:', error);
+                showToast('Lỗi kết nối server', 'error');
+            }
+        }
+
+        async function clearHistory() {
+            if (!confirm('Bạn có chắc muốn xóa toàn bộ lịch sử đọc?')) return;
+
+            try {
+                const response = await fetch('/api/history', {
+                    method: 'DELETE',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${getToken()}`
+                    }
+                });
+
+                if (response.ok) {
+                    showToast('Đã xóa lịch sử đọc', 'success');
+                    historyData = [];
+                    renderHistory();
+                } else {
+                    const error = await response.json().catch(() => ({}));
+                    showToast(error.message || 'Không thể xóa lịch sử', 'error');
+                }
+            } catch (error) {
+                console.error('Error clearing history:', error);
+                showToast('Lỗi kết nối server', 'error');
+            }
+        }
+
+        function getToken() {
+            return localStorage.getItem('authToken') || '';
+        }
+
+        function showToast(message, type = 'info') {
+            const toast = document.createElement('div');
+            toast.className = `fixed top-4 right-4 px-4 py-2 rounded-lg text-white shadow-lg transition-all transform translate-y-0 opacity-100 z-[9999] ${
+                type === 'success' ? 'bg-green-600' :
+                type === 'error' ? 'bg-red-600' : 'bg-blue-600'
+            }`;
+            toast.textContent = message;
+            document.body.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(-20px)';
+                setTimeout(() => toast.remove(), 500);
+            }, 3000);
+        }
+    </script>
+}
